@@ -180,22 +180,95 @@ main{max-width:none;margin:0;padding:6px 8px 30px}
 .bub ul{list-style:none;margin:0;padding:0}.bub li{display:flex;justify-content:space-between;gap:12px;padding:2px 0}.bub small{color:var(--mu)}
 .sum.c5{grid-template-columns:1fr 1fr}.sum.c5>.k:last-child{grid-column:1/-1}
 @media(min-width:900px){.sum.c5{grid-template-columns:repeat(5,1fr)}.sum.c5>.k:last-child{grid-column:auto}}
-</style></head><body><div class="app">
+/* ===== Refonte « Nextmove » : noir profond, panneaux en verre, halo rose ===== */
+:root{--bg:#e6e6e9;--card:#f6f6f8;--tx:#141416;--mu:#6c6c76;--ac:#e0148f;--act:#ffffff;--bd:rgba(20,20,32,.1);--in:rgba(20,20,32,.045);--ok:#0e8a5f;--bad:#c92a2a;--frame:color-mix(in srgb,var(--bg),#fff 70%);--side:var(--frame);--pb:var(--frame);--shadow:none;--grad:linear-gradient(120deg,color-mix(in srgb,var(--ac) 70%,#000),var(--ac));color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1e;--card:#151517;--tx:#f2f2f4;--mu:#9b9ba4;--ac:#ff2fb0;--act:#ffffff;--bd:rgba(255,255,255,.085);--in:rgba(255,255,255,.045);--ok:#4be39b;--bad:#ff7b72;--frame:color-mix(in srgb,var(--bg),#000 55%);--side:var(--frame);--pb:var(--frame);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1b1e;--card:#151517;--tx:#f2f2f4;--mu:#9b9ba4;--ac:#ff2fb0;--act:#ffffff;--bd:rgba(255,255,255,.085);--in:rgba(255,255,255,.045);--ok:#4be39b;--bad:#ff7b72;--frame:color-mix(in srgb,var(--bg),#000 55%);--side:var(--frame);--pb:var(--frame);color-scheme:dark}
+body{font-family:"Inter","Geist","SF Pro Display","Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);background-image:none}
+.k,.box{background:var(--card);border:1px solid var(--bd);border-radius:22px;box-shadow:none}
+.k::after{display:none}
+.k b{font-weight:500}
+.box h2{font-weight:500}
+.app{padding:0;max-width:none}
+.sbh{display:flex;justify-content:space-between;align-items:center;padding:0 4px 22px}
+.sbh .brand{padding:0;font-size:21px;font-weight:600;letter-spacing:-.02em}
+.logo{background:none;width:auto;height:auto;border-radius:0}.logo svg{stroke:var(--tx);width:22px;height:22px}
+.icb2{width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--mu);display:grid;place-items:center;padding:0;cursor:pointer}
+.icb2:hover{color:var(--tx);background:var(--in)}
+.icb2 svg,.chev{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ws{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border-radius:16px;border:1px solid var(--bd);background:var(--in);color:var(--tx);font:inherit;font-size:17px;cursor:pointer;margin-bottom:22px;text-align:left}
+.wsa{width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--tx) 16%,transparent);display:grid;place-items:center;font-weight:600;font-size:14px;overflow:hidden;flex:none}
+.wsa img{width:100%;height:100%;object-fit:cover;display:block}
+.wsn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws .chev{color:var(--mu);flex:none}
+.navl{gap:10px}
+.nv{padding:15px 16px;border-radius:16px;color:var(--mu);font-size:17px;gap:16px;border:1px solid transparent;position:relative}
+.nv svg{stroke-width:1.6;opacity:1}
+.nv:hover{color:var(--tx);background:var(--in)}
+.nv.on{color:var(--tx);border-color:color-mix(in srgb,var(--tx) 13%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--tx) 9%,transparent) 0%,color-mix(in srgb,var(--tx) 5%,transparent) 55%,color-mix(in srgb,var(--ac) 30%,transparent) 100%)}
+.nv.on::after{content:"";position:absolute;right:-1px;top:50%;transform:translateY(-50%);width:5px;height:52%;border-radius:5px;background:var(--ac);box-shadow:0 0 16px 3px color-mix(in srgb,var(--ac) 70%,transparent)}
+.panel{border:1px solid var(--bd);border-radius:26px;background:var(--pb)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:18px 24px;border-bottom:1px solid var(--bd)}
+.topbar .tl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar h1{font-size:26px;font-weight:500;letter-spacing:-.02em;margin:0}
+.chip{padding:5px 13px;border-radius:999px;border:1px solid var(--bd);color:var(--mu);font-size:13px;text-transform:capitalize}
+.pbody{padding:18px}
+.foot{margin-top:6px}
+.tabs button{background:var(--in);border-color:var(--bd);color:var(--mu)}
+.tabs button.on{background:var(--in);color:var(--tx);border-color:color-mix(in srgb,var(--ac) 55%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--ac) 38%,transparent)}
+.box .tabs button.on{background:var(--grad);color:#fff;border-color:transparent;box-shadow:none}
+.icb{background:var(--in);border-color:var(--bd)}
+.icb.on{background:var(--in);color:var(--ac);border-color:color-mix(in srgb,var(--ac) 50%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--ac) 35%,transparent)}
+.who{gap:10px}
+@media(max-width:899px){
+.app{display:block;margin:8px;width:auto;border-radius:26px;background:var(--frame);border:1px solid var(--bd)}
+main{padding:8px}
+.topbar{padding:14px 16px}
+.topbar h1{font-size:22px}
+.pbody{padding:12px}
+}
+@media(min-width:900px){
+.app{display:grid;grid-template-columns:268px minmax(0,1fr);gap:0;width:min(1700px,calc(100% - 56px));margin:28px auto;padding:0;border-radius:32px;background:var(--frame);border:0}
+.side{display:flex;flex-direction:column;background:transparent;border:0;border-radius:0;padding:26px 20px;position:sticky;top:28px;height:calc(100vh - 56px);align-self:start}
+main{padding:14px 14px 14px 0;margin:0;max-width:none}
+.app.sc{grid-template-columns:100px minmax(0,1fr)}
+.sc .bt,.sc .wsn,.sc .ws .chev,.sc .nv span{display:none}
+.sc .sbh{flex-direction:column;gap:10px;align-items:center;padding-bottom:16px}
+.sc .ws{justify-content:center;padding:10px}
+.sc .nv{justify-content:center;padding:15px 0}
+}
+/* ===== Contour retiré + pilule néon fidèle à la maquette ===== */
+.app{border:0;box-shadow:none}
+.nv.on{border-color:color-mix(in srgb,var(--tx) 12%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--tx) 7%,transparent);background:radial-gradient(150px 72px at 100% 50%,color-mix(in srgb,var(--ac) 42%,transparent),transparent 72%),linear-gradient(180deg,color-mix(in srgb,var(--tx) 9%,transparent),color-mix(in srgb,var(--tx) 5%,transparent))}
+.nv.on::after,.tabs button.on::after{content:"";position:absolute;right:5px;top:50%;transform:translateY(-50%);width:6px;height:64%;border-radius:6px;background:var(--ac);box-shadow:0 0 10px 2px color-mix(in srgb,var(--ac) 85%,transparent),0 0 26px 6px color-mix(in srgb,var(--ac) 40%,transparent)}
+.tabs button{position:relative}
+.tabs button.on{padding-right:32px;border-color:color-mix(in srgb,var(--tx) 14%,transparent);box-shadow:none;background:radial-gradient(90px 50px at 100% 50%,color-mix(in srgb,var(--ac) 36%,transparent),transparent 75%),var(--in);color:var(--tx)}
+.box .tabs button.on{padding-right:22px;background:var(--grad);color:#fff;border-color:transparent}
+.box .tabs button.on::after{display:none}
+.icb.on{box-shadow:none;border-color:var(--bd);background:var(--in);color:var(--ac)}
+@media(max-width:899px){.app{border:0}}
+@media(min-width:900px){.app{border:0;box-shadow:none}}
+</style></head><body><div class="app" id="app">
 <aside class="side">
-<div class="brand"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6.5A6.5 6.5 0 1 0 17 17.5"/><line x1="4" y1="10" x2="14" y2="10"/><line x1="4" y1="14" x2="14" y2="14"/></svg></span><span>Budget</span></div>
+<div class="sbh"><span class="brand"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6.5A6.5 6.5 0 1 0 17 17.5"/><line x1="4" y1="10" x2="14" y2="10"/><line x1="4" y1="14" x2="14" y2="14"/></svg></span><span class="bt">Budget</span></span><button type="button" class="icb2" id="collapse" aria-label="Réduire ou agrandir le menu" title="Réduire / agrandir le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/><polyline points="16 9 13 12 16 15"/></svg></button></div>
+<button type="button" class="ws" id="ws" title="Mon profil et mes paramètres"><span class="wsa" id="wsa"></span><span class="wsn" id="wsn"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
 <nav class="navl" id="nav"></nav>
 <nav class="navl bottom" id="navb"></nav>
 </aside>
 <main>
-<header class="hd2">
-<div class="welcome"><h1>Bonjour, <span class="pk" id="hname"></span> <small id="evt" style="font-size:14px;font-weight:600;color:var(--ac)"></small></h1><p class="subt">Voici le résumé de ton budget de <b id="mois"></b></p></div>
+<div class="panel">
+<header class="topbar">
+<div class="tl"><h1 id="ptitle">Budget</h1><small id="evt" style="font-size:14px;font-weight:600;color:var(--ac)"></small><span class="chip" id="mois"></span><span id="hname" hidden></span></div>
 <div class="hr"><span class="ic"><button type="button" class="icb" id="gear" title="Paramètres" aria-label="Paramètres"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button type="button" class="icb" id="out" title="Se déconnecter" aria-label="Se déconnecter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button></span><span id="who" class="who"></span></div>
 </header>
+<div class="pbody">
 <p class="note" id="st" style="margin:0 0 12px"></p>
 <div class="tabs" id="tabs"></div>
 <div class="sum" id="sum"></div>
 <div id="view"></div>
-<button class="rst" id="exp">Exporter une sauvegarde</button> <button class="rst" id="rst">Réinitialiser les données</button>
+<div class="foot"><button class="rst" id="exp">Exporter une sauvegarde</button> <button class="rst" id="rst">Réinitialiser les données</button></div>
+</div>
+</div>
 </main>
 </div>
 <div id="fx" aria-hidden="true"></div>
@@ -392,8 +465,9 @@ function render(){
   <div class="k"><small>Reste prévu en fin de mois</small><b class="${cl(endP)}">${f(endP)}</b><span class="sd">${st0?'solde de départ inclus':'revenus − total prévu'}</span></div>
   <div class="k"><small>Reste réel</small><b class="${cl(endR)}">${f(endR)}</b><span class="sd">avec les dépenses réelles</span></div>`;
   $('#tabs').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${tab==t[0]?'on':''}">${t[1]}</button>`).join('');
-  $('#nav').innerHTML=TABS.map(t=>`<button class="nv${tab==t[0]?' on':''}" data-tab="${t[0]}">${NAVI[t[0]]}<span>${t[1]}</span></button>`).join('');
-  $('#navb').innerHTML=`<button class="nv${tab=='set'?' on':''}" data-nav="set">${NAVSET}<span>Paramètres</span></button><button class="nv" data-nav="out">${NAVOUT}<span>Déconnexion</span></button>`;
+  $('#nav').innerHTML=TABS.map(t=>`<button class="nv${tab==t[0]?' on':''}" data-tab="${t[0]}" title="${t[1]}">${NAVI[t[0]]}<span>${t[1]}</span></button>`).join('');
+  $('#ptitle').textContent=tab=='set'?'Paramètres':(TABS.find(t=>t[0]==tab)||['','Budget'])[1];
+  $('#navb').innerHTML=`<button class="nv${tab=='set'?' on':''}" data-nav="set" title="Paramètres">${NAVSET}<span>Paramètres</span></button><button class="nv" data-nav="out" title="Déconnexion">${NAVOUT}<span>Déconnexion</span></button>`;
   let h='';
   if(tab=='fixes')h=list('revenus','Revenus','Salaire, aides (CAF…), pensions… Mets une date de fin pour une aide limitée dans le temps.')+list('fixes','Charges fixes','Ce qui part chaque mois, quoi qu’il arrive.')+cal();
   if(tab=='prev'){
@@ -564,7 +638,7 @@ function applyPrefs(){const r=document.documentElement,sn=seasonNow();
   const fk=(sn?sn.id:'')+'|'+animOn;if(fk!==fxKey){fxKey=fk;buildFx(sn)}}
 if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyPrefs);
 const av=(u,z)=>u.avatar?`<img src="${u.avatar}" alt="" style="width:${z}px;height:${z}px;border-radius:50%;object-fit:cover;display:block">`:`<span style="width:${z}px;height:${z}px;border-radius:50%;background:var(--ac);color:var(--act);display:inline-grid;place-items:center;font-weight:700;font-size:${Math.round(z*.45)}px">${esc(((u.name||'?')[0]||'?').toUpperCase())}</span>`;
-const hdr=()=>{$('#who').innerHTML=`${av(me,42)}<span class="wn"><b>${esc(me.name)}</b><small>${me.owner?'Administrateur':'Membre'}</small></span>`;$('#hname').textContent=me.name;$('#mois').textContent=new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
+const hdr=()=>{$('#who').innerHTML=`${av(me,42)}<span class="wn"><b>${esc(me.name)}</b><small>${me.owner?'Administrateur':'Membre'}</small></span>`;$('#hname').textContent=me.name;$('#wsa').innerHTML=me.avatar?`<img src="${me.avatar}" alt="">`:esc(((me.name||'?')[0]||'?').toUpperCase());$('#wsn').textContent=me.name;$('#mois').textContent=new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
 const toast=(t,ok)=>{const e=$('#toast');e.textContent=t;e.className=ok?'ok':'bad';e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>{e.style.display='none'},3500)};
 const val=id=>{const e=document.getElementById(id);return e?e.value:''};
 const api=async(m,u,b)=>{const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});
@@ -708,6 +782,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const i=b.parentNode.querySelector('input'),show=i.type==='password';i.type=show?'text':'password';
   b.innerHTML=show?EYE_OFF:EYE_ON;const l=show?'Masquer le mot de passe':'Afficher le mot de passe';b.setAttribute('aria-label',l);b.setAttribute('title',l);i.focus()});
 document.addEventListener('keydown',e=>{const id=e.target&&e.target.id||'';if(e.key==='Enter'&&id.indexOf('qa-')===0){const q=id.split('-');act('qadd',q[1]+'.'+q[2])}});
+let sideC=false;try{sideC=localStorage.getItem('budget-sc')==='1'}catch(e){}
+$('#app').classList.toggle('sc',sideC);
+$('#collapse').onclick=()=>{sideC=!sideC;$('#app').classList.toggle('sc',sideC);try{localStorage.setItem('budget-sc',sideC?'1':'0')}catch(e){}};
+$('#ws').onclick=()=>$('#gear').click();
 $('#gear').onclick=e=>{e.preventDefault();openSettings()};
 $('#out').onclick=e=>{e.preventDefault();fetch('api/logout',{method:'POST'}).finally(()=>{location.href='login.html'})};
 $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='budget-sauvegarde.json';a.click()};

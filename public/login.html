@@ -30,6 +30,12 @@ button.l{background:none;color:var(--ac)}
 .pw .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--mu);display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:none}
 .pw .eye:hover{color:var(--tx)}
 .pw .eye svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Nextmove */
+:root{--bg:#e6e6e9;--card:#ffffff;--tx:#141416;--mu:#6c6c76;--ac:#e0148f;--bd:rgba(20,20,32,.1);--in:rgba(20,20,32,.045);--grad:linear-gradient(120deg,color-mix(in srgb,var(--ac) 70%,#000),var(--ac))}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1e;--card:#0e0e10;--tx:#f2f2f4;--mu:#9b9ba4;--ac:#ff2fb0;--bd:rgba(255,255,255,.085);--in:rgba(255,255,255,.045)}}
+body{font-family:"Inter","Geist","SF Pro Display","Segoe UI",system-ui,sans-serif;background:var(--bg);background-image:none}
+main{background:var(--card);border:1px solid var(--bd);border-radius:28px;box-shadow:none;padding:26px}
+h1{font-weight:500}
 </style></head><body><main>
 <h1>Mon budget</h1>
 <section id="v1"><p>Connecte-toi à ton profil.</p>
