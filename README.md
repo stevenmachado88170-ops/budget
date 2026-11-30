@@ -30,7 +30,7 @@ runuser -u budget -- env DATA_DIR=/var/lib/budget node /opt/budget/server.js add
 ```
 L'adresse e-mail (3e argument) sert à la récupération du mot de passe. Pour l'ajouter ou la changer plus tard :
 ```
-runuser -u budget -- env DATA_DIR=/var/lib/budget node /opt/budget/server.js setemail marie marie@exemple.fr
+runuser -u budget -- env DATA_DIR=/var/lib/budget node /opt/budget/server.js setemail user user@exemple.fr
 ```
 Le mot de passe est demandé deux fois (8 caractères minimum).
 Mot de passe oublié : relance la même commande avec `passwd` à la place de `adduser`.
