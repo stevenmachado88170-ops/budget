@@ -8,6 +8,10 @@ const PORT = +process.env.PORT || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 const DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const PUB = path.join(__dirname, 'public');
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8'
+};
 const F = { data: path.join(DIR, 'budget.json'), users: path.join(DIR, 'users.json'), resets: path.join(DIR, 'resets.json'), settings: path.join(DIR, 'settings.json'), key: path.join(DIR, 'secret.key') };
 fs.mkdirSync(DIR, { recursive: true, mode: 0o700 });
 
@@ -361,6 +365,6 @@ function main() {
     if (!full.startsWith(PUB + path.sep)) return send(res, 403, 'forbidden', 'text/plain');
     fs.readFile(full, (e, d) => e
       ? send(res, 404, 'not found', 'text/plain')
-      : send(res, 200, d, full.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream'));
+      : send(res, 200, d, MIME[path.extname(full)] || 'application/octet-stream'));
   }).listen(PORT, HOST, () => console.log('Budget sur http://' + HOST + ':' + PORT));
 }

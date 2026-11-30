@@ -86,3 +86,40 @@ sauvegarde vzdump du LXC. Supprimer `secret.key` déconnecte tout le monde.
 ## Notes
 - Dernière écriture gagnante si vous modifiez la même ligne du compte commun en même temps.
 - La page se resynchronise toute seule toutes les 5 s.
+
+## Organisation du code
+
+```
+server.js              serveur (Node, sans dépendance) : comptes, sessions, API, e-mail
+public/
+  index.html           squelette de la page (menu, en-tête, zones à remplir)
+  style.css            tous les styles (variables de couleur, thèmes, composants)
+  login.html           connexion            reset.html   nouveau mot de passe
+  js/                  le code de l'appli, découpé par rôle (chargé dans cet ordre)
+    01-core.js           petits utilitaires : formats, dates, échappement HTML
+    02-state.js          données par défaut, migrations, changement de mois, historique mensuel
+    03-sync.js           enregistrement sur le serveur
+    04-calc.js           calculs saisis (+100, 64+100), historique des ajouts, info-bulle
+    05-view-fixes.js     onglet Fixes (revenus, charges, paiement en plusieurs fois, calendrier)
+    06-view-prev.js      onglet Prévisionnel (budgets variables, dépenses diverses, bilan)
+    07-view-common.js    onglet Commun (apports, dépenses et budgets communs, bilan)
+    08-view-credit.js    onglets Crédit et Épargne
+    09-view-charts.js    graphiques et onglet Comparatif, onglet Projection
+    10-render.js         navigation, menu, cartes de résumé, affichage général
+    11-themes.js         thème clair/sombre, couleurs, thèmes de fête, animations
+    12-settings.js       page Paramètres et actions des boutons
+    13-modal.js          fenêtre « Ajouter »
+    14-events.js         tous les écouteurs (clics, saisies, glisser-déposer, clavier)
+    15-main.js           démarrage et synchronisation régulière
+test/smoke.js          test de fumée sans dépendance
+```
+
+- Chaque fichier commence par une phrase qui dit son rôle, et chaque fonction par un commentaire.
+- Les fichiers JS partagent les mêmes variables globales : l'**ordre** des balises `<script>` dans
+  `index.html` compte (chaque fichier utilise ceux d'avant). Pour ajouter un fichier, ajoute sa balise
+  à la bonne place.
+- Un onglet = une fonction qui renvoie son HTML (`tabFixes`, `tabPrev`, `tabCommun`, `tabProjection`,
+  `crd`, `gl`, `cmpHTML`) ; `render()` dans `10-render.js` les appelle.
+- Vérifier après une modification : `node test/smoke.js`.
+- Les fichiers statiques (`style.css`, `js/*.js`) sont servis sans cache : une mise à jour est vue
+  immédiatement après `update.sh`.
