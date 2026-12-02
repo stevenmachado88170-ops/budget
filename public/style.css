@@ -5,6 +5,7 @@
  *   1. Base            : variables de couleur claire/sombre, composants (cartes, champs, boutons).
  *   2. Thème « Helios » : verre fumé et dégradé mauve.
  *   3. Thème « Nextmove »: noir profond, barre latérale, pilule néon rose.
+   (Le fond de page est défini à part, dans background.css.)
  *   4. Finitions       : pilule néon sans contour, tableaux de comparaison, graphiques, fenêtre d'ajout.
  * Les couleurs passent toutes par les variables --bg, --card, --tx, --mu, --ac, --bd, --in…
  * (elles sont aussi modifiées par les thèmes de fête et par la couleur choisie dans les paramètres).
@@ -465,7 +466,6 @@ h1 {
   --shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
 }
 body {
-  background-attachment: fixed;
   min-height: 100vh;
 }
 .app {
@@ -963,8 +963,7 @@ body {
 }
 /* ===== Refonte « Nextmove » : noir profond, panneaux en verre, halo rose ===== */
 :root {
-  --bg: #e6e6e9;
-  --card: #f6f6f8;
+  --card: #ffffff;
   --tx: #141416;
   --mu: #6c6c76;
   --ac: #e0148f;
@@ -973,7 +972,7 @@ body {
   --in: rgba(20, 20, 32, 0.045);
   --ok: #0e8a5f;
   --bad: #c92a2a;
-  --frame: color-mix(in srgb, var(--bg), #fff 70%);
+  --frame: var(--bg);
   --side: var(--frame);
   --pb: var(--frame);
   --shadow: none;
@@ -982,7 +981,6 @@ body {
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #1b1b1e;
     --card: #151517;
     --tx: #f2f2f4;
     --mu: #9b9ba4;
@@ -992,14 +990,13 @@ body {
     --in: rgba(255, 255, 255, 0.045);
     --ok: #4be39b;
     --bad: #ff7b72;
-    --frame: color-mix(in srgb, var(--bg), #000 55%);
+    --frame: var(--bg);
     --side: var(--frame);
     --pb: var(--frame);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #1b1b1e;
   --card: #151517;
   --tx: #f2f2f4;
   --mu: #9b9ba4;
@@ -1009,7 +1006,7 @@ body {
   --in: rgba(255, 255, 255, 0.045);
   --ok: #4be39b;
   --bad: #ff7b72;
-  --frame: color-mix(in srgb, var(--bg), #000 55%);
+  --frame: var(--bg);
   --side: var(--frame);
   --pb: var(--frame);
   color-scheme: dark;
@@ -1023,8 +1020,6 @@ body {
     system-ui,
     -apple-system,
     sans-serif;
-  background: var(--bg);
-  background-image: none;
 }
 .k,
 .box {

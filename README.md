@@ -25,12 +25,12 @@ systemctl daemon-reload && systemctl enable --now budget
 Le **premier** profil créé récupère les données déjà présentes (ancien format).
 Crée donc le tien en premier :
 ```
-runuser -u budget -- env DATA_DIR=/var/lib/budget node /opt/budget/server.js adduser user user user@exemple.fr
-
+runuser -u budget -- env DATA_DIR=/var/lib/budget node /opt/budget/server.js adduser steven Steven steven@exemple.fr
+runuser -u budget -- env DATA_DIR=/var/lib/budget node /opt/budget/server.js adduser marie Marie marie@exemple.fr
 ```
 L'adresse e-mail (3e argument) sert à la récupération du mot de passe. Pour l'ajouter ou la changer plus tard :
 ```
-runuser -u budget -- env DATA_DIR=/var/lib/budget node /opt/budget/server.js setemail user user@exemple.fr
+runuser -u budget -- env DATA_DIR=/var/lib/budget node /opt/budget/server.js setemail marie marie@exemple.fr
 ```
 Le mot de passe est demandé deux fois (8 caractères minimum).
 Mot de passe oublié : relance la même commande avec `passwd` à la place de `adduser`.
@@ -93,7 +93,9 @@ sauvegarde vzdump du LXC. Supprimer `secret.key` déconnecte tout le monde.
 server.js              serveur (Node, sans dépendance) : comptes, sessions, API, e-mail
 public/
   index.html           squelette de la page (menu, en-tête, zones à remplir)
-  style.css            tous les styles (variables de couleur, thèmes, composants)
+  background.css       le FOND UNI de toutes les pages (une seule couleur claire, une seule sombre)
+  style.css            styles de l'appli (variables de couleur, thèmes, composants)
+  auth.css             styles communs de login.html et reset.html
   login.html           connexion            reset.html   nouveau mot de passe
   js/                  le code de l'appli, découpé par rôle (chargé dans cet ordre)
     01-core.js           petits utilitaires : formats, dates, échappement HTML

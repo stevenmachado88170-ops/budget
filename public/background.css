@@ -1,0 +1,22 @@
+/*
+ * Fond unique de TOUTES les pages (appli, connexion, nouveau mot de passe).
+ * Pour changer la couleur de fond partout, modifie seulement les deux valeurs --bg ci-dessous
+ * (la première pour le thème clair, la seconde pour le thème sombre).
+ * Les thèmes de fête et le thème choisi dans les paramètres peuvent la remplacer temporairement.
+ */
+:root {
+  --bg: #f4f4f6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e0e10;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e0e10;
+}
+html,
+body {
+  background: var(--bg);
+  background-image: none;
+}

@@ -3,46 +3,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>Nouveau mot de passe · Budget</title>
+<link rel="stylesheet" href="background.css">
+<link rel="stylesheet" href="auth.css">
 <style>
-:root{--bg:#f2f4f7;--card:#fff;--tx:#101828;--mu:#667085;--ac:#2547d0;--bad:#c2331f;--ok:#0e7c5a;--bd:#e0e4ea;--in:#f7f8fa;color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141b;--card:#18202a;--tx:#eef1f5;--mu:#98a2b3;--ac:#7f9bff;--bad:#ff8a78;--ok:#4cc79c;--bd:#2a3441;--in:#111820;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f141b;--card:#18202a;--tx:#eef1f5;--mu:#98a2b3;--ac:#7f9bff;--bad:#ff8a78;--ok:#4cc79c;--bd:#2a3441;--in:#111820;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--tx);font:16px/1.4 "Avenir Next",system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}
-main{width:100%;max-width:360px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px}
-h1{font-size:22px;margin:0 0 4px}p{color:var(--mu);margin:0 0 16px}
-label{display:block;font-size:13px;color:var(--mu);margin-bottom:12px}
-input{display:block;width:100%;margin-top:4px;padding:11px;border:1px solid var(--bd);border-radius:8px;background:var(--in);color:var(--tx);font:inherit}
-button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--ac);color:#fff;font:inherit;font-weight:600}
-#msg{font-size:14px;min-height:20px;margin:0 0 8px;color:var(--bad)}#msg.ok{color:var(--ok)}a{color:var(--ac)}
-[hidden]{display:none!important}
-/* Helios */
-:root{--bg:#efe6ee;--card:#ffffff;--tx:#241a23;--mu:#7d6f7c;--ac:#9a5a95;--bd:rgba(70,35,68,.13);--in:#f6eff5;--grad:linear-gradient(120deg,color-mix(in srgb,var(--ac) 40%,#000),color-mix(in srgb,var(--ac) 84%,#000))}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0a0e;--card:#181319;--tx:#f5eef4;--mu:#a99ca8;--ac:#cf9fca;--bd:rgba(255,255,255,.09);--in:rgba(255,255,255,.05)}}
-body{font-family:"Outfit","Urbanist","Avenir Next","Segoe UI",system-ui,sans-serif;background-image:radial-gradient(800px 480px at 15% -10%,color-mix(in srgb,var(--ac) 20%,transparent),transparent 65%),radial-gradient(700px 420px at 100% 110%,color-mix(in srgb,var(--ac) 12%,transparent),transparent 65%);background-attachment:fixed}
-main{border-radius:26px;background:linear-gradient(155deg,color-mix(in srgb,var(--card),#fff 8%),var(--card) 72%);box-shadow:0 30px 80px rgba(0,0,0,.25);padding:26px}
-h1{font-weight:500;letter-spacing:-.02em}
-input{border-radius:12px}
-button.p,button#go,button{border-radius:999px;background:var(--grad);color:#fff;font-weight:500}
-button.l{background:none;color:var(--ac)}
-.pw{position:relative;display:block}
-.pw input{padding-right:46px!important}
-.pw .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--mu);display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:none}
-.pw .eye:hover{color:var(--tx)}
-.pw .eye svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-/* Nextmove */
-:root{--bg:#e6e6e9;--card:#ffffff;--tx:#141416;--mu:#6c6c76;--ac:#e0148f;--bd:rgba(20,20,32,.1);--in:rgba(20,20,32,.045);--grad:linear-gradient(120deg,color-mix(in srgb,var(--ac) 70%,#000),var(--ac))}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1e;--card:#0e0e10;--tx:#f2f2f4;--mu:#9b9ba4;--ac:#ff2fb0;--bd:rgba(255,255,255,.085);--in:rgba(255,255,255,.045)}}
-body{font-family:"Inter","Geist","SF Pro Display","Segoe UI",system-ui,sans-serif;background:var(--bg);background-image:none}
-main{background:var(--card);border:1px solid var(--bd);border-radius:28px;box-shadow:none;padding:26px}
-h1{font-weight:500}
+/* Propre à cette page */
+#msg { font-size: 14px; min-height: 20px; margin: 0 0 8px; color: var(--bad); }
+#msg.ok { color: var(--ok); }
+a { color: var(--ac); }
 </style></head><body><main>
 <h1>Nouveau mot de passe</h1>
 <section id="f"><p>Choisis un mot de passe d’au moins 8 caractères.</p>
 <label>Nouveau mot de passe<span class="pw"><input id="a" type="password" autocomplete="new-password" autofocus><button type="button" class="eye" aria-label="Afficher le mot de passe" title="Afficher le mot de passe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
 <label>Confirmation<span class="pw"><input id="b" type="password" autocomplete="new-password"><button type="button" class="eye" aria-label="Afficher le mot de passe" title="Afficher le mot de passe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
 <div id="msg"></div>
-<button id="go">Enregistrer</button></section>
+<button class="main-btn" id="go">Enregistrer</button></section>
 <section id="d" hidden><p>Mot de passe modifié. <a href="login.html">Se connecter</a></p></section>
 </main>
 <script>
