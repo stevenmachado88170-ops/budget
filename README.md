@@ -25,12 +25,12 @@ systemctl daemon-reload && systemctl enable --now budget
 Le **premier** profil créé récupère les données déjà présentes (ancien format).
 Crée donc le tien en premier :
 ```
-runuser -u budget -- env DATA_DIR=/var/lib/budget node /opt/budget/server.js adduser user user user@exemple.fr
-
+runuser -u budget -- env DATA_DIR=/var/lib/budget node /opt/budget/server.js adduser steven Steven steven@exemple.fr
+runuser -u budget -- env DATA_DIR=/var/lib/budget node /opt/budget/server.js adduser marie Marie marie@exemple.fr
 ```
 L'adresse e-mail (3e argument) sert à la récupération du mot de passe. Pour l'ajouter ou la changer plus tard :
 ```
-runuser -u budget -- env DATA_DIR=/var/lib/budget node /opt/budget/server.js setemail user user@exemple.fr
+runuser -u budget -- env DATA_DIR=/var/lib/budget node /opt/budget/server.js setemail marie marie@exemple.fr
 ```
 Le mot de passe est demandé deux fois (8 caractères minimum).
 Mot de passe oublié : relance la même commande avec `passwd` à la place de `adduser`.
@@ -93,7 +93,9 @@ sauvegarde vzdump du LXC. Supprimer `secret.key` déconnecte tout le monde.
 server.js              serveur (Node, sans dépendance) : comptes, sessions, API, e-mail
 public/
   index.html           squelette de la page (menu, en-tête, zones à remplir)
-  style.css            tous les styles (variables de couleur, thèmes, composants)
+  background.css       le FOND UNI de toutes les pages (une seule couleur claire, une seule sombre)
+  style.css            styles de l'appli (variables de couleur, thèmes, composants)
+  auth.css             styles communs de login.html et reset.html
   login.html           connexion            reset.html   nouveau mot de passe
   js/                  le code de l'appli, découpé par rôle (chargé dans cet ordre)
     01-core.js           petits utilitaires : formats, dates, échappement HTML
@@ -123,3 +125,20 @@ test/smoke.js          test de fumée sans dépendance
 - Vérifier après une modification : `node test/smoke.js`.
 - Les fichiers statiques (`style.css`, `js/*.js`) sont servis sans cache : une mise à jour est vue
   immédiatement après `update.sh`.
+
+## Scanner un ticket de caisse
+Dans l'onglet **Prévisionnel**, la boîte « Scanner un ticket » permet de prendre une photo ou d'importer une image.
+Le serveur envoie l'image à l'API d'Anthropic (Claude) qui lit l'enseigne, la date, les articles et le total ; tu relis,
+corriges si besoin (libellé, montant, poste, ligne à retirer), puis « Ajouter aux dépenses » l'ajoute au **Réel** des postes
+(les articles classés « Divers » deviennent des dépenses diverses). Un ticket ajouté ce mois-ci peut être annulé avec le ×.
+
+- **Activation** : en admin, **Paramètres → Lecture des tickets** : colle une clé API (console.anthropic.com). Elle est chiffrée
+  dans `settings.json`. Autre possibilité : `ANTHROPIC_API_KEY=…` dans `/etc/budget.env` (modèle par défaut `claude-sonnet-5-5`,
+  modifiable dans les paramètres ou par `ANTHROPIC_MODEL`). Sans clé, la boîte explique comment l'activer.
+- **Classement par enseigne** : tout le ticket va dans le poste de l'enseigne (Carrefour → Courses, McDonald's → Restos,
+  Action → Shopping / loisirs). La liste est dans **Paramètres → Enseignes connues** (par profil, modifiable). Elle passe avant
+  le jugement de Claude ; une enseigne inconnue peut y être ajoutée en un clic au moment du scan.
+- **Confidentialité** : l'image n'est envoyée qu'au moment du scan et n'est pas conservée sur le serveur ; seul le résultat
+  (enseigne, lignes, montants) est enregistré dans tes données. Le serveur limite à 20 tickets par tranche de 10 minutes et par profil.
+- L'import CSV d'un relevé remplace la colonne Réel : un ticket payé par carte serait compté deux fois si tu cumules les deux.
+

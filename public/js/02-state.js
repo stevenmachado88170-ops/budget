@@ -43,6 +43,23 @@ const DAYS = {
   Impôt: 25
 };
 
+/* Enseignes connues au départ : [mot du nom du magasin, nom du poste], pour les postes qui existent. */
+const seedShops = () => {
+  const by = re => {
+      const v = S.vars.find(z => re.test(z[0]));
+      return v && v[0];
+    },
+    out = [];
+  [
+    [by(/course/i), ['Carrefour', 'Lidl', 'Aldi', 'Leclerc', 'Auchan', 'Intermarché', 'Monoprix', 'Picard', 'Netto', 'Match']],
+    [by(/resto|fast/i), ["McDonald's", 'Burger King', 'Buffalo Grill', 'KFC', 'Quick', 'Subway', 'Domino’s', 'Pizza Hut', 'Brioche Dorée']],
+    [by(/shop|loisir/i), ['Action', 'Gifi', 'Kiabi', 'Decathlon', 'Fnac', 'Leroy Merlin', 'Castorama', 'Ikea', 'La Foir’Fouille', 'Cultura']]
+  ].forEach(([p, a]) => {
+    if (p) a.forEach(k => out.push([k, p]));
+  });
+  return out;
+};
+
 /* Met les données à niveau : ajoute les champs manquants, change de mois (les réels repartent à 0) et marque les lignes communes. Renvoie true si quelque chose a changé. */
 const mig = () => {
   let c = false;
@@ -110,6 +127,10 @@ const mig = () => {
   }
   if (!S.goals) {
     S.goals = [];
+    c = true;
+  }
+  if (!S.shops) {
+    S.shops = seedShops();
     c = true;
   }
   return c;

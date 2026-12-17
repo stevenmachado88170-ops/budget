@@ -130,6 +130,7 @@ const setHTML = () => {
     'Données',
     `<p class="note">Sauvegarde ou restaure tes données personnelles. Le compte commun n’est pas touché par l’import.</p><div class="u"><button class="btn g" data-a="export">Exporter</button><button class="btn g" data-a="import">Importer un fichier…</button><input type="file" id="imp" accept="application/json,.json" hidden></div>`
   );
+  h += box('Enseignes connues (tickets)', shopsHTML());
   if (adm) {
     h += box(
       'Administration',
@@ -151,6 +152,13 @@ const setHTML = () => {
       <div class="fg">${inp('sh', 'Serveur SMTP', m.host)}${inp('sp', 'Port', m.port, 'number', 'inputmode="numeric"')}${inp('su', 'Identifiant SMTP', m.user, 'text', 'autocomplete="off"')}${inp('sw', 'Mot de passe SMTP', '', 'password', 'autocomplete="new-password" placeholder="' + (m.hasPass ? 'enregistré (vide = inchangé)' : '') + '"')}${inp('sf', 'Expéditeur', m.from, 'text', 'placeholder="Budget &lt;budget@exemple.fr&gt;"')}${inp('sb', 'Adresse publique de l’appli', m.base, 'url', 'placeholder="https://budget.exemple.fr"')}</div>
       <label style="display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:14px;color:var(--mu)"><input id="ss" type="checkbox" ${m.secure ? 'checked' : ''} style="width:auto;margin:0"> TLS direct (port 465). Sinon STARTTLS (port 587).</label>
       <div class="u"><button class="btn" data-a="savesmtp">Enregistrer</button><button class="btn g" data-a="testsmtp">Envoyer un e-mail de test</button></div>`
+    );
+    const ai = cfg.ai || {};
+    h += box(
+      'Lecture des tickets (API Anthropic)',
+      `<p class="note">Sert au scan de tickets de caisse. L’image n’est envoyée à l’API d’Anthropic qu’au moment où quelqu’un scanne un ticket ; elle n’est pas conservée sur ce serveur.${ai.fromEnv ? ' La clé actuelle vient du fichier de configuration du serveur.' : ''}</p>
+      <div class="fg">${inp('ak', 'Clé API', '', 'password', 'autocomplete="new-password" placeholder="' + (ai.hasKey ? 'enregistrée (vide = inchangée)' : 'sk-ant-…') + '"')}${inp('am', 'Modèle (facultatif)', ai.model, 'text', 'autocomplete="off" placeholder="' + esc(ai.defModel || '') + '"')}</div>
+      <div class="u"><button class="btn" data-a="saveai">Enregistrer</button>${ai.hasKey && !ai.fromEnv ? '<button class="btn g" data-a="clearai">Retirer la clé</button>' : ''}</div>`
     );
   }
   return h;
@@ -274,6 +282,13 @@ async function act(a, v) {
       }),
       'Réglages e-mail enregistrés.'
     );
+  if (a === 'saveai')
+    return done(
+      await api('POST', 'api/admin/ai', { key: val('ak'), model: val('am'), confirm: ac }),
+      'Réglages de lecture des tickets enregistrés.'
+    );
+  if (a === 'clearai')
+    return done(await api('POST', 'api/admin/ai', { clear: true, confirm: ac }), 'Clé retirée.');
   if (a === 'testsmtp') {
     toast('Envoi en cours…', 1);
     const r = await api('POST', 'api/admin/smtp/test', {});

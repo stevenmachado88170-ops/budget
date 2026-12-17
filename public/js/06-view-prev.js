@@ -39,7 +39,7 @@ function tabPrev({ inc, fx, vp, vr, st0 }) {
       w = p ? Math.min(100, (r / p) * 100) : r ? 100 : 0;
     h += `<div class="r" data-row="vars.${i}"><span class="g" data-g aria-label="Déplacer">⠿</span><input data-p="vars.${i}.0" value="${esc(v[0])}" placeholder="Poste"><input type="text" inputmode="decimal" data-calc title="Tape +100 pour ajouter, ou 64+100" data-p="vars.${i}.1" value="${v[1]}"${/^divers/i.test(v[0]) ? ' readonly title="Calculé depuis Dépenses diverses"' : ''}><input type="text" inputmode="decimal" data-calc title="${hTitle('vars', v)}" data-p="vars.${i}.2" value="${v[2]}"${/^divers/i.test(v[0]) ? ' readonly title="Calculé depuis Dépenses diverses"' : ''}><button data-del="vars.${i}" aria-label="Supprimer">×</button>${/^divers/i.test(v[0]) ? '' : qa('vars', i)}</div><div class="bar"><i class="${r > p ? 'over' : ''}" style="width:${w}%"></i></div>`;
   });
-  h += `<button class="add" data-add="vars">+ Ajouter un poste</button><div class="tot"><span>Prévu / réel</span><span>${f(vp)} / ${f(vr)}</span></div></div>${dvBox()}
+  h += `<button class="add" data-add="vars">+ Ajouter un poste</button><div class="tot"><span>Prévu / réel</span><span>${f(vp)} / ${f(vr)}</span></div></div>${dvBox()}${scanBox()}
     <div class="box"><h2>Importer un relevé</h2><p class="note">Fichier CSV exporté depuis BoursoBank : les dépenses par carte du mois en cours remplissent la colonne Réel (essence et virements exclus).</p><input type="file" accept=".csv,text/csv" id="csv"></div>${bilanBox(inc, fx, vp, vr, st0)}`;
   return h;
 }

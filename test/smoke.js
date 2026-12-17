@@ -24,7 +24,7 @@ function run(src) {
   global.window = {}; global.document = { querySelector: q, getElementById: q, addEventListener: (t, f) => { (L[t] = L[t] || []).push(f); }, querySelectorAll: () => [], activeElement: null, createElement: mk, documentElement: mk() };
   const store = {}; global.localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
   global.fetch = () => Promise.reject(1); global.setTimeout = () => 0; global.setInterval = () => 0; global.alert = () => {}; global.confirm = () => true; global.prompt = () => null;
-  const api = new Function(src + `;return{S:()=>S,setS:v=>{S=v},mig,go:t=>{ready=true;tab=t;render()},setMe:v=>{me=v},hdr,setCfg:v=>{cfg=v},setHTML,crd,gl:typeof gl==='function'?gl:null,ymKey,addM,ymd}`)();
+  const api = new Function(src + `;return{S:()=>S,setS:v=>{S=v},mig,go:t=>{ready=true;tab=t;render()},setMe:v=>{me=v},hdr,setCfg:v=>{cfg=v},setHTML,crd,gl:typeof gl==='function'?gl:null,ymKey,addM,ymd,shopPoste,scanBox,shopsHTML,tkApply,tkUndo,setTK:v=>{TK=v},setScan:v=>{scanOK=v}}`)();
   const key = api.ymKey(new Date()), pk = api.addM(key, -1), today = api.ymd(new Date());
   const snap = label => snaps.push({ label, sum: els['#sum'] && els['#sum'].last, view: els['#view'] && els['#view'].last, nav: els['#nav'] && els['#nav'].last, navb: els['#navb'] && els['#navb'].last, tabs: els['#tabs'] && els['#tabs'].last, title: els['#ptitle'] && els['#ptitle'].textContent, state: JSON.stringify(api.S()) });
   const click = (ds, id) => L.click.forEach(f => f({ target: { id: id || '', dataset: ds || {}, closest: sel => (ds && ((sel.includes('data-tab') && (ds.tab || ds.nav)) || (sel === '[data-a]' && ds.a) || (sel === '[data-tip]' && ds.tip) || (sel === '[data-eye]' && ds.eye))) ? { dataset: ds, parentNode: { querySelector: () => els.__pw || (els.__pw = Object.assign(mk(), { type: 'password' })) }, setAttribute() {} } : null } }));
@@ -67,6 +67,15 @@ function run(src) {
   modal('prev', { add: 'divers' }, () => { q('m-l').value = 'Livre'; q('m-a').value = '18'; q('m-dt').value = today; q('m-pd').checked = true; });
   modal('prev', { add: 'vars' }, () => { q('m-l').value = 'Loisirs'; q('m-a').value = '80'; q('m-r').value = '12'; });
   api.go('prev'); reset(); click({ add: 'divers' }); click({}, 'mok'); snap('ajout vide refusé'); key2('Escape'); snap('échap');
+  // scan de tickets : boîte, enseignes connues, ajout et annulation
+  api.go('prev'); snaps.push({ label: 'scan désactivé', html: api.scanBox() });
+  api.setScan(true); snaps.push({ label: 'scan actif', html: api.scanBox() });
+  const v0 = api.S().vars[0][2], nDiv = api.S().divers.length;
+  api.setTK({ store: 'Carrefour City', kind: 'enseigne connue', date: today, total: 12.5, lines: [{ l: 'Pain', a: 10, p: 0 }, { l: 'Piles', a: 2.5, p: 2 }], canLearn: true, learn: true });
+  snaps.push({ label: 'scan relecture', html: api.scanBox() });
+  api.tkApply(); snap('ticket ajouté'); snaps.push({ label: 'scan historique', html: api.scanBox() });
+  api.tkUndo(0); snap('ticket annulé');
+  snaps.push({ label: 'enseignes', html: api.shopsHTML(), v0, nDiv, kp: api.shopPoste('CARREFOUR City'), km: api.shopPoste('Transaction Bar'), kr: api.shopPoste("McDonald's France") });
   // menu, profil, paramètres
   click({ nav: 'set' }); click({ tab: 'cmp' }); api.go('set');
   api.setCfg({ me: { id: 's', name: 'Steven', email: 's@x.fr', avatar: '', theme: 'dark', accent: '#2547d0', season: 'noel', admin: true }, users: [{ id: 's', name: 'Steven', email: 's@x.fr', avatar: '', admin: true }, { id: 'm', name: 'Marie', email: '', avatar: '', admin: false }], smtp: { host: 'smtp.x', port: 587, secure: false, user: 'u', from: 'B <b@x>', hasPass: true, base: 'https://b.x', fromEnv: false } });
@@ -100,4 +109,14 @@ check(st('vars invalide').vars[0][2] === 100, 'une saisie invalide ne change rie
 check(st('ajout divers').divers.some(x => x[0] === 'Livre'), 'la fenêtre ajoute une dépense diverse');
 check(st('ajout cdv').cd.some(x => x[0] === 'Essence commune' && x[7] === 'v'), 'la fenêtre ajoute un budget variable commun');
 check(JSON.stringify(st('ajout vide refusé').divers) === JSON.stringify(st('ajout vars').divers), 'un ajout vide est refusé (rien n\'est créé)');
+check(/pas activée/.test(by('scan désactivé').html), 'sans clé API, la boîte scan explique comment l’activer');
+check(/Prendre une photo/.test(by('scan actif').html) && /Importer une image/.test(by('scan actif').html), 'avec une clé API, les boutons photo et import s’affichent');
+check(/Ajouter aux dépenses/.test(by('scan relecture').html) && /Retenir/.test(by('scan relecture').html), 'la relecture du ticket propose d’ajouter et de retenir l’enseigne');
+check(st('ticket ajouté').vars[0][2] === by('enseignes').v0 + 10, 'le ticket ajoute ses articles au réel du bon poste');
+check(st('ticket ajouté').divers.length === by('enseignes').nDiv + 1, 'un article classé « Divers » devient une dépense diverse');
+check(st('ticket ajouté').shops[0][0] === 'Carrefour City', 'l’enseigne est retenue dans la liste');
+check(/Carrefour City/.test(by('scan historique').html), 'le ticket apparaît dans l’historique du mois');
+check(st('ticket annulé').vars[0][2] === by('enseignes').v0 && st('ticket annulé').divers.length === by('enseignes').nDiv, 'annuler un ticket retire ses montants');
+check(by('enseignes').kp === 0 && by('enseignes').kr === 1 && by('enseignes').km === -1, 'les enseignes sont reconnues par mots entiers (Carrefour, McDonald’s, pas « Transaction »)');
+check(/Enseignes connues/.test(by('paramètres admin').html) && /Lecture des tickets/.test(by('paramètres admin').html) && !/Lecture des tickets/.test(by('paramètres membre').html), 'les paramètres montrent les enseignes à tous et la clé API à l’admin seulement');
 process.exit(failed ? 1 : 0);

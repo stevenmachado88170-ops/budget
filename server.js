@@ -80,6 +80,56 @@ function smtpConf() {
   };
 }
 
+// Lecture des tickets (API Anthropic) : clé de settings.json (chiffrée) d'abord, variable d'environnement en secours.
+const AI_URL = process.env.ANTHROPIC_API_URL || 'https://api.anthropic.com/v1/messages';
+const AI_MODEL = 'claude-sonnet-5-5';
+function aiConf() {
+  const a = readJSON(F.settings, {}).ai || {};
+  let key = process.env.ANTHROPIC_API_KEY;
+  if (a.key) { try { key = decPw(a.key); } catch (e) { key = undefined; } }
+  return { key, model: a.model || process.env.ANTHROPIC_MODEL || AI_MODEL, custom: a.model || '', fromEnv: !a.key && !!process.env.ANTHROPIC_API_KEY };
+}
+
+// Envoie la photo d'un ticket à l'API et renvoie { store, kind, poste, date, total, lines } ou { error }.
+async function readReceipt(img, names) {
+  const C = aiConf();
+  if (!C.key) return { error: 'nokey' };
+  const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+\/=]+)$/.exec(img || '');
+  if (!m) return { error: 'image' };
+  const other = Math.max(0, names.findIndex(n => /shop|loisir/i.test(n)));
+  const prompt = 'Voici la photo d’un ticket de caisse. Lis-le, identifie l’enseigne et son type (supermarché, restaurant ou fast-food, magasin de bazar, vêtements, bricolage, électronique, station-service…), puis réponds UNIQUEMENT par un objet JSON de la forme '
+    + '{"magasin":"nom","enseigne":"type d’enseigne en 3 mots maximum","poste":numéro du poste,"date":"AAAA-MM-JJ" ou "","total":montant TTC payé en nombre,"lignes":[{"l":"libellé court","a":montant en euros après remise}]}. '
+    + 'Postes disponibles : ' + names.map((n, i) => i + ' = ' + n).join(' ; ') + '. '
+    + 'Le poste se choisit d’après le TYPE D’ENSEIGNE et vaut pour tout le ticket, quels que soient les articles : un supermarché (Carrefour, Lidl, Leclerc…) va dans le poste des courses, un restaurant ou fast-food dans le poste restos, un magasin de bazar, de vêtements, de loisirs ou de bricolage (Action, Gifi, Kiabi, Decathlon…) dans le poste shopping / loisirs. Si aucun poste ne convient, utilise le poste ' + other + '. '
+    + 'Un article en plusieurs exemplaires reste une seule ligne avec le montant total de la ligne. Pas de TVA, de sous-total ni de moyen de paiement dans les lignes. Si l’image n’est pas un ticket lisible : {"erreur":"raison courte"}.';
+  let r;
+  try {
+    r = await fetch(AI_URL, {
+      method: 'POST',
+      headers: { 'x-api-key': C.key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: C.model, max_tokens: 2000, messages: [{ role: 'user', content: [
+        { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } }, { type: 'text', text: prompt }] }] }),
+      signal: AbortSignal.timeout(60000)
+    });
+  } catch (e) { return { error: 'network' }; }
+  if (r.status === 401 || r.status === 403) return { error: 'key' };
+  if (r.status === 429) return { error: 'busy' };
+  if (!r.ok) { console.error('API tickets : HTTP ' + r.status + ' ' + (await r.text().catch(() => '')).slice(0, 300)); return { error: 'api' }; }
+  const j = await r.json().catch(() => null);
+  const txt = ((j && j.content) || []).filter(b => b && b.type === 'text').map(b => b.text).join('');
+  let d; try { d = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1)); } catch (e) { return { error: 'parse' }; }
+  if (!d || typeof d !== 'object') return { error: 'parse' };
+  if (d.erreur) return { error: 'unreadable', detail: String(d.erreur).slice(0, 120) };
+  const num = x => { const v = parseFloat(x); return isFinite(v) ? Math.round(v * 100) / 100 : 0; };
+  const lines = (Array.isArray(d.lignes) ? d.lignes : []).slice(0, 80)
+    .map(x => ({ l: String(x && x.l || '').slice(0, 60), a: num(x && x.a) })).filter(x => x.a);
+  return {
+    store: String(d.magasin || '').slice(0, 40), kind: String(d.enseigne || '').slice(0, 40),
+    poste: Math.min(names.length - 1, Math.max(0, parseInt(d.poste, 10) || 0)),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(d.date || '') ? d.date : '', total: num(d.total), lines
+  };
+}
+
 // Envoi d'e-mail (SMTP) sans dépendance : TLS implicite (465) ou STARTTLS (587).
 function smtp(to, subject, text) {
   return new Promise((resolve, reject) => {
@@ -135,7 +185,7 @@ function smtp(to, subject, text) {
 function main() {
   const BASE = (process.env.BASE_URL || '').replace(/\/+$/, '');
   const lim = (max, ms) => { const m = new Map(); return k => { const a = (m.get(k) || []).filter(t => Date.now() - t < ms); a.push(Date.now()); m.set(k, a); return a.length > max; }; };
-  const forgotLim = lim(5, 36e5), resetLim = lim(10, 6e5), pwLim = lim(15, 6e5), testLim = lim(5, 6e5);
+  const forgotLim = lim(5, 36e5), resetLim = lim(10, 6e5), pwLim = lim(15, 6e5), testLim = lim(5, 6e5), scanLim = lim(20, 6e5);
   const pub = (id, u) => ({ id, name: u.name, avatar: u.avatar || '', theme: u.theme || 'auto', accent: u.accent || '', season: u.season || 'auto' });
   const pwOk = (u, pw) => {
     if (!u || typeof pw !== 'string') return false;
@@ -197,8 +247,8 @@ function main() {
   const fails = new Map();
   const ip = req => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   const blocked = k => { const a = (fails.get(k) || []).filter(t => Date.now() - t < 6e5); fails.set(k, a); return a.length >= 8; };
-  const body = (req, cb) => {
-    let b = ''; req.on('data', c => { b += c; if (b.length > 1e6) req.destroy(); });
+  const body = (req, cb, max = 1e6) => {
+    let b = ''; req.on('data', c => { b += c; if (b.length > max) req.destroy(); });
     req.on('end', () => { try { cb(JSON.parse(b)); } catch (e) { cb(null); } });
   };
 
@@ -253,6 +303,8 @@ function main() {
         return send(res, 200, {
           me: Object.assign(pub(me.id, U.users[me.id]), { email: U.users[me.id].email || '', admin }),
           users: U.order.map(i => Object.assign(pub(i, U.users[i]), { admin: i === U.order[0], email: admin ? (U.users[i].email || '') : '' })),
+          scan: !!aiConf().key,
+          ai: admin ? (() => { const A = aiConf(); return { hasKey: !!A.key, model: A.custom, defModel: AI_MODEL, fromEnv: A.fromEnv }; })() : null,
           smtp: admin ? { host: C.host || '', port: C.port, secure: !!C.secure, user: C.user || '', from: C.from || '', hasPass: !!C.pass, base: C.base, fromEnv: !((S.smtp || {}).host) && !!process.env.SMTP_HOST } : null
         });
       }
@@ -277,6 +329,26 @@ function main() {
         }
         writeJSON(F.users, U); send(res, 200, { ok: true });
       });
+      if (p === '/api/receipt' && req.method === 'POST') return body(req, async b => {
+        try {
+          if (scanLim(me.id)) return send(res, 429, { error: 'Trop de tickets lus d’affilée, réessaie dans quelques minutes.' });
+          const names = Array.isArray(b && b.names) ? b.names.slice(0, 30).map(x => String(x).slice(0, 40)) : [];
+          if (!names.length) return send(res, 400, { error: 'Aucun poste de budget variable.' });
+          const r = await readReceipt(b.image, names);
+          if (!r.error) return send(res, 200, r);
+          const M = {
+            nokey: [503, 'La lecture des tickets n’est pas activée : l’administrateur doit enregistrer une clé API (Paramètres).'],
+            image: [400, 'Image invalide : utilise une photo JPEG, PNG ou WebP.'],
+            key: [502, 'La clé API est refusée par Anthropic : l’administrateur doit la vérifier.'],
+            busy: [502, 'Le service de lecture est surchargé, réessaie dans un instant.'],
+            network: [502, 'Le serveur n’arrive pas à joindre l’API Anthropic.'],
+            parse: [502, 'Réponse illisible, réessaie avec une photo plus nette.'],
+            unreadable: [422, 'Ticket illisible' + (r.detail ? ' : ' + r.detail : '') + '. Essaie une photo plus nette, bien à plat.'],
+            api: [502, 'Le service de lecture a renvoyé une erreur (détails dans le journal du serveur).']
+          }[r.error] || [502, 'Lecture impossible.'];
+          send(res, M[0], { error: M[1] });
+        } catch (e) { console.error('Ticket :', e.message); send(res, 500, { error: 'Lecture impossible.' }); }
+      }, 6e6);
       if (p === '/api/password' && req.method === 'POST') return body(req, b => {
         b = b || {}; const U = users(), u = U.users[me.id], pw = String(b.password || '');
         if (pwLim(me.id) || !pwOk(u, b.current)) return send(res, 403, { error: 'Mot de passe actuel incorrect.' });
@@ -323,6 +395,14 @@ function main() {
             if (!u) return send(res, 400, { error: 'Profil inconnu.' });
             return issueReset(id, u).then(status => send(res, 200, { status }));
           }
+          if (p === '/api/admin/ai') {
+            const S = readJSON(F.settings, {}), a = S.ai || {}, model = String(b.model || '').trim(), key = typeof b.key === 'string' ? b.key.trim() : '';
+            if (model && !/^[A-Za-z0-9._-]{1,60}$/.test(model)) return send(res, 400, { error: 'Nom de modèle invalide.' });
+            if (key && !/^[\x21-\x7e]{20,300}$/.test(key)) return send(res, 400, { error: 'Clé API invalide.' });
+            if (b.clear) delete S.ai;
+            else { const n = { model }; if (key) n.key = encPw(key); else if (a.key) n.key = a.key; S.ai = n; }
+            writeJSON(F.settings, S); return send(res, 200, { ok: true });
+          }
           if (p === '/api/admin/smtp') {
             const S = readJSON(F.settings, {}), m = S.smtp || {}, host = String(b.host || '').trim();
             const port = Math.round(+b.port) || 587, base = String(b.base || '').trim().replace(/\/+$/, '');
@@ -346,7 +426,7 @@ function main() {
         if (req.method === 'GET') {
           const pe = db.personal[me.id], sh = db.shared;
           return send(res, 200, {
-            rev: db.rev, me: Object.assign(pub(me.id, users().users[me.id]), { owner }), shared: sh,
+            rev: db.rev, me: Object.assign(pub(me.id, users().users[me.id]), { owner }), shared: sh, scan: !!aiConf().key,
             state: pe ? Object.assign({}, pe, { ca: sh ? sh.ca : [], cd: sh ? sh.cd : [] }) : null
           });
         }

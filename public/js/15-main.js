@@ -15,6 +15,7 @@ render();
       if (!r.ok) throw 0;
       const j = await r.json();
       me = j.me;
+      scanOK = !!j.scan;
       prefs = { theme: me.theme || 'auto', accent: me.accent || '', season: me.season || 'auto' };
       applyPrefs();
       hdr();
