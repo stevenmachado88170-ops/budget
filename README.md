@@ -93,9 +93,7 @@ sauvegarde vzdump du LXC. Supprimer `secret.key` déconnecte tout le monde.
 server.js              serveur (Node, sans dépendance) : comptes, sessions, API, e-mail
 public/
   index.html           squelette de la page (menu, en-tête, zones à remplir)
-  background.css       le FOND UNI de toutes les pages (une seule couleur claire, une seule sombre)
-  style.css            styles de l'appli (variables de couleur, thèmes, composants)
-  auth.css             styles communs de login.html et reset.html
+  style.css            tous les styles (variables de couleur, thèmes, composants)
   login.html           connexion            reset.html   nouveau mot de passe
   js/                  le code de l'appli, découpé par rôle (chargé dans cet ordre)
     01-core.js           petits utilitaires : formats, dates, échappement HTML
