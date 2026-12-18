@@ -65,7 +65,7 @@ const scanBox = () => {
       '<p class="note">La lecture des tickets n’est pas activée : l’administrateur doit enregistrer une clé API dans Paramètres → Lecture des tickets.</p></div>'
     );
   h +=
-    '<p class="note">Prends une photo ou importe une image du ticket : le serveur l’envoie à l’API d’Anthropic pour la lire, le ticket est classé selon l’enseigne, puis tu vérifies avant de l’ajouter au réel.</p>';
+    '<p class="note">Prends une photo ou importe une image du ticket : le serveur l’envoie au service de lecture configuré pour la lire, le ticket est classé selon l’enseigne, puis tu vérifies avant de l’ajouter au réel.</p>';
   if (!TK || TK.err)
     h +=
       '<div class="u"><label class="btn">📷 Prendre une photo<input type="file" accept="image/*" capture="environment" id="tk1" hidden></label><label class="btn g">🖼 Importer une image<input type="file" accept="image/*" id="tk2" hidden></label></div>';

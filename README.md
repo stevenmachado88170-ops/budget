@@ -128,17 +128,23 @@ test/smoke.js          test de fumée sans dépendance
 
 ## Scanner un ticket de caisse
 Dans l'onglet **Prévisionnel**, la boîte « Scanner un ticket » permet de prendre une photo ou d'importer une image.
-Le serveur envoie l'image à l'API d'Anthropic (Claude) qui lit l'enseigne, la date, les articles et le total ; tu relis,
+Le serveur envoie l'image au service de lecture choisi (Claude par défaut) qui lit l'enseigne, la date, les articles et le total ; tu relis,
 corriges si besoin (libellé, montant, poste, ligne à retirer), puis « Ajouter aux dépenses » l'ajoute au **Réel** des postes
 (les articles classés « Divers » deviennent des dépenses diverses). Un ticket ajouté ce mois-ci peut être annulé avec le ×.
 
-- **Activation** : en admin, **Paramètres → Lecture des tickets** : colle une clé API (console.anthropic.com). Elle est chiffrée
-  dans `settings.json`. Autre possibilité : `ANTHROPIC_API_KEY=…` dans `/etc/budget.env` (modèle par défaut `claude-sonnet-5-5`,
-  modifiable dans les paramètres ou par `ANTHROPIC_MODEL`). Sans clé, la boîte explique comment l'activer.
+- **Activation** : en admin, **Paramètres → Lecture des tickets**, choisis un fournisseur :
+  - **Anthropic (Claude)** : colle une clé API (console.anthropic.com). Autre possibilité : `ANTHROPIC_API_KEY=…` dans
+    `/etc/budget.env` (modèle par défaut `claude-sonnet-5-5`, modifiable dans les paramètres ou par `ANTHROPIC_MODEL`).
+  - **Compatible OpenAI** (Gemini, OpenAI, OpenRouter, Ollama, LM Studio…) : indique l'adresse de l'API (sans `/chat/completions`,
+    ex. `https://generativelanguage.googleapis.com/v1beta/openai`, `https://api.openai.com/v1`, `https://openrouter.ai/api/v1`,
+    `http://adresse:11434/v1`), le nom d'un modèle qui sait lire les images, et une clé (facultative pour Ollama). Sans GPU, un
+    modèle local est très lent : un service en ligne est plus pratique.
+  La clé est chiffrée dans `settings.json` et n'est conservée que tant que le fournisseur et l'adresse ne changent pas.
+  Sans réglage, la boîte du scan explique comment l'activer.
 - **Classement par enseigne** : tout le ticket va dans le poste de l'enseigne (Carrefour → Courses, McDonald's → Restos,
   Action → Shopping / loisirs). La liste est dans **Paramètres → Enseignes connues** (par profil, modifiable). Elle passe avant
   le jugement de Claude ; une enseigne inconnue peut y être ajoutée en un clic au moment du scan.
-- **Confidentialité** : l'image n'est envoyée qu'au moment du scan et n'est pas conservée sur le serveur ; seul le résultat
+- **Confidentialité** : l'image n'est envoyée au fournisseur qu'au moment du scan et n'est pas conservée sur le serveur ; seul le résultat
   (enseigne, lignes, montants) est enregistré dans tes données. Le serveur limite à 20 tickets par tranche de 10 minutes et par profil.
 - L'import CSV d'un relevé remplace la colonne Réel : un ticket payé par carte serait compté deux fois si tu cumules les deux.
 

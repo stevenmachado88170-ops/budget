@@ -153,11 +153,16 @@ const setHTML = () => {
       <label style="display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:14px;color:var(--mu)"><input id="ss" type="checkbox" ${m.secure ? 'checked' : ''} style="width:auto;margin:0"> TLS direct (port 465). Sinon STARTTLS (port 587).</label>
       <div class="u"><button class="btn" data-a="savesmtp">Enregistrer</button><button class="btn g" data-a="testsmtp">Envoyer un e-mail de test</button></div>`
     );
-    const ai = cfg.ai || {};
+    const ai = cfg.ai || {},
+      oa = ai.provider === 'openai';
     h += box(
-      'Lecture des tickets (API Anthropic)',
-      `<p class="note">Sert au scan de tickets de caisse. L’image n’est envoyée à l’API d’Anthropic qu’au moment où quelqu’un scanne un ticket ; elle n’est pas conservée sur ce serveur.${ai.fromEnv ? ' La clé actuelle vient du fichier de configuration du serveur.' : ''}</p>
-      <div class="fg">${inp('ak', 'Clé API', '', 'password', 'autocomplete="new-password" placeholder="' + (ai.hasKey ? 'enregistrée (vide = inchangée)' : 'sk-ant-…') + '"')}${inp('am', 'Modèle (facultatif)', ai.model, 'text', 'autocomplete="off" placeholder="' + esc(ai.defModel || '') + '"')}</div>
+      'Lecture des tickets',
+      `<p class="note">Sert au scan de tickets de caisse. L’image n’est envoyée au service choisi qu’au moment où quelqu’un scanne un ticket ; elle n’est pas conservée sur ce serveur.${ai.fromEnv ? ' La clé actuelle vient du fichier de configuration du serveur.' : ''}</p>
+      <div class="fg"><label>Fournisseur<select id="ap"><option value="anthropic"${oa ? '' : ' selected'}>Anthropic (Claude)</option><option value="openai"${oa ? ' selected' : ''}>Compatible OpenAI (Gemini, OpenAI, OpenRouter, Ollama…)</option></select></label>
+      ${inp('au', 'Adresse de l’API (compatible OpenAI uniquement)', ai.url, 'text', 'autocomplete="off" placeholder="https://generativelanguage.googleapis.com/v1beta/openai"')}
+      ${inp('ak', 'Clé API', '', 'password', 'autocomplete="new-password" placeholder="' + (ai.hasKey ? 'enregistrée (vide = inchangée)' : oa ? 'facultative (inutile pour Ollama)' : 'sk-ant-…') + '"')}
+      ${inp('am', oa ? 'Modèle (obligatoire)' : 'Modèle (facultatif)', ai.model, 'text', 'autocomplete="off" placeholder="' + (oa ? 'ex. gemini-2.5-flash, gpt-4o-mini, qwen2.5vl:7b' : esc(ai.defModel || '')) + '"')}</div>
+      <p class="note">Mode compatible OpenAI : l’adresse est celle de l’API sans <code>/chat/completions</code> (Gemini : …/v1beta/openai · OpenAI : https://api.openai.com/v1 · OpenRouter : https://openrouter.ai/api/v1 · Ollama : http://adresse:11434/v1). Il faut un modèle qui sait lire les images ; vérifie les noms actuels chez le fournisseur.</p>
       <div class="u"><button class="btn" data-a="saveai">Enregistrer</button>${ai.hasKey && !ai.fromEnv ? '<button class="btn g" data-a="clearai">Retirer la clé</button>' : ''}</div>`
     );
   }
@@ -284,7 +289,7 @@ async function act(a, v) {
     );
   if (a === 'saveai')
     return done(
-      await api('POST', 'api/admin/ai', { key: val('ak'), model: val('am'), confirm: ac }),
+      await api('POST', 'api/admin/ai', { provider: val('ap'), url: val('au'), key: val('ak'), model: val('am'), confirm: ac }),
       'Réglages de lecture des tickets enregistrés.'
     );
   if (a === 'clearai')

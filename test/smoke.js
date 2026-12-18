@@ -118,5 +118,5 @@ check(st('ticket ajouté').shops[0][0] === 'Carrefour City', 'l’enseigne est r
 check(/Carrefour City/.test(by('scan historique').html), 'le ticket apparaît dans l’historique du mois');
 check(st('ticket annulé').vars[0][2] === by('enseignes').v0 && st('ticket annulé').divers.length === by('enseignes').nDiv, 'annuler un ticket retire ses montants');
 check(by('enseignes').kp === 0 && by('enseignes').kr === 1 && by('enseignes').km === -1, 'les enseignes sont reconnues par mots entiers (Carrefour, McDonald’s, pas « Transaction »)');
-check(/Enseignes connues/.test(by('paramètres admin').html) && /Lecture des tickets/.test(by('paramètres admin').html) && !/Lecture des tickets/.test(by('paramètres membre').html), 'les paramètres montrent les enseignes à tous et la clé API à l’admin seulement');
+check(/Enseignes connues/.test(by('paramètres admin').html) && /Lecture des tickets/.test(by('paramètres admin').html) && !/Lecture des tickets/.test(by('paramètres membre').html) && /Compatible OpenAI/.test(by('paramètres admin').html), 'les paramètres montrent les enseignes à tous et la clé API à l’admin seulement');
 process.exit(failed ? 1 : 0);

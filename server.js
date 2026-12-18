@@ -85,15 +85,24 @@ const AI_URL = process.env.ANTHROPIC_API_URL || 'https://api.anthropic.com/v1/me
 const AI_MODEL = 'claude-sonnet-5-5';
 function aiConf() {
   const a = readJSON(F.settings, {}).ai || {};
-  let key = process.env.ANTHROPIC_API_KEY;
+  const provider = a.provider === 'openai' ? 'openai' : 'anthropic';
+  let key = a.key ? undefined : (provider === 'anthropic' ? process.env.ANTHROPIC_API_KEY : undefined);
   if (a.key) { try { key = decPw(a.key); } catch (e) { key = undefined; } }
-  return { key, model: a.model || process.env.ANTHROPIC_MODEL || AI_MODEL, custom: a.model || '', fromEnv: !a.key && !!process.env.ANTHROPIC_API_KEY };
+  const url = provider === 'openai' ? String(a.url || '').replace(/\/+$/, '') : '';
+  // prêt = Anthropic : une clé ; compatible OpenAI : une adresse et un modèle (la clé est facultative, ex. Ollama).
+  const ready = provider === 'openai' ? !!(url && a.model) : !!key;
+  return {
+    provider, key, url, ready,
+    model: a.model || (provider === 'anthropic' ? process.env.ANTHROPIC_MODEL || AI_MODEL : ''),
+    custom: a.model || '',
+    fromEnv: provider === 'anthropic' && !a.key && !!process.env.ANTHROPIC_API_KEY
+  };
 }
 
 // Envoie la photo d'un ticket à l'API et renvoie { store, kind, poste, date, total, lines } ou { error }.
 async function readReceipt(img, names) {
   const C = aiConf();
-  if (!C.key) return { error: 'nokey' };
+  if (!C.ready) return { error: 'nokey' };
   const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+\/=]+)$/.exec(img || '');
   if (!m) return { error: 'image' };
   const other = Math.max(0, names.findIndex(n => /shop|loisir/i.test(n)));
@@ -104,19 +113,32 @@ async function readReceipt(img, names) {
     + 'Un article en plusieurs exemplaires reste une seule ligne avec le montant total de la ligne. Pas de TVA, de sous-total ni de moyen de paiement dans les lignes. Si l’image n’est pas un ticket lisible : {"erreur":"raison courte"}.';
   let r;
   try {
-    r = await fetch(AI_URL, {
-      method: 'POST',
-      headers: { 'x-api-key': C.key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: C.model, max_tokens: 2000, messages: [{ role: 'user', content: [
-        { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } }, { type: 'text', text: prompt }] }] }),
-      signal: AbortSignal.timeout(60000)
-    });
+    if (C.provider === 'openai') {
+      r = await fetch(C.url + '/chat/completions', {
+        method: 'POST',
+        headers: Object.assign({ 'content-type': 'application/json' }, C.key ? { authorization: 'Bearer ' + C.key } : {}),
+        body: JSON.stringify({ model: C.model, max_tokens: 2000, temperature: 0, messages: [{ role: 'user', content: [
+          { type: 'text', text: prompt }, { type: 'image_url', image_url: { url: img } }] }] }),
+        signal: AbortSignal.timeout(180000)
+      });
+    } else {
+      r = await fetch(AI_URL, {
+        method: 'POST',
+        headers: { 'x-api-key': C.key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+        body: JSON.stringify({ model: C.model, max_tokens: 2000, messages: [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } }, { type: 'text', text: prompt }] }] }),
+        signal: AbortSignal.timeout(60000)
+      });
+    }
   } catch (e) { return { error: 'network' }; }
   if (r.status === 401 || r.status === 403) return { error: 'key' };
+  if (r.status === 404) return { error: 'notfound' };
   if (r.status === 429) return { error: 'busy' };
   if (!r.ok) { console.error('API tickets : HTTP ' + r.status + ' ' + (await r.text().catch(() => '')).slice(0, 300)); return { error: 'api' }; }
   const j = await r.json().catch(() => null);
-  const txt = ((j && j.content) || []).filter(b => b && b.type === 'text').map(b => b.text).join('');
+  let txt = '';
+  if (C.provider === 'openai') { const c = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content; txt = Array.isArray(c) ? c.map(b => b && b.text || '').join('') : String(c || ''); }
+  else txt = ((j && j.content) || []).filter(b => b && b.type === 'text').map(b => b.text).join('');
   let d; try { d = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1)); } catch (e) { return { error: 'parse' }; }
   if (!d || typeof d !== 'object') return { error: 'parse' };
   if (d.erreur) return { error: 'unreadable', detail: String(d.erreur).slice(0, 120) };
@@ -303,8 +325,8 @@ function main() {
         return send(res, 200, {
           me: Object.assign(pub(me.id, U.users[me.id]), { email: U.users[me.id].email || '', admin }),
           users: U.order.map(i => Object.assign(pub(i, U.users[i]), { admin: i === U.order[0], email: admin ? (U.users[i].email || '') : '' })),
-          scan: !!aiConf().key,
-          ai: admin ? (() => { const A = aiConf(); return { hasKey: !!A.key, model: A.custom, defModel: AI_MODEL, fromEnv: A.fromEnv }; })() : null,
+          scan: aiConf().ready,
+          ai: admin ? (() => { const A = aiConf(); return { provider: A.provider, url: A.url, hasKey: !!A.key, model: A.custom, defModel: AI_MODEL, fromEnv: A.fromEnv }; })() : null,
           smtp: admin ? { host: C.host || '', port: C.port, secure: !!C.secure, user: C.user || '', from: C.from || '', hasPass: !!C.pass, base: C.base, fromEnv: !((S.smtp || {}).host) && !!process.env.SMTP_HOST } : null
         });
       }
@@ -339,9 +361,10 @@ function main() {
           const M = {
             nokey: [503, 'La lecture des tickets n’est pas activée : l’administrateur doit enregistrer une clé API (Paramètres).'],
             image: [400, 'Image invalide : utilise une photo JPEG, PNG ou WebP.'],
-            key: [502, 'La clé API est refusée par Anthropic : l’administrateur doit la vérifier.'],
+            key: [502, 'La clé API est refusée par le service de lecture : l’administrateur doit la vérifier.'],
+            notfound: [502, 'Adresse ou modèle introuvable côté service de lecture : l’administrateur doit vérifier Paramètres → Lecture des tickets.'],
             busy: [502, 'Le service de lecture est surchargé, réessaie dans un instant.'],
-            network: [502, 'Le serveur n’arrive pas à joindre l’API Anthropic.'],
+            network: [502, 'Le serveur n’arrive pas à joindre le service de lecture.'],
             parse: [502, 'Réponse illisible, réessaie avec une photo plus nette.'],
             unreadable: [422, 'Ticket illisible' + (r.detail ? ' : ' + r.detail : '') + '. Essaie une photo plus nette, bien à plat.'],
             api: [502, 'Le service de lecture a renvoyé une erreur (détails dans le journal du serveur).']
@@ -397,10 +420,17 @@ function main() {
           }
           if (p === '/api/admin/ai') {
             const S = readJSON(F.settings, {}), a = S.ai || {}, model = String(b.model || '').trim(), key = typeof b.key === 'string' ? b.key.trim() : '';
-            if (model && !/^[A-Za-z0-9._-]{1,60}$/.test(model)) return send(res, 400, { error: 'Nom de modèle invalide.' });
-            if (key && !/^[\x21-\x7e]{20,300}$/.test(key)) return send(res, 400, { error: 'Clé API invalide.' });
+            const provider = b.provider === 'openai' ? 'openai' : 'anthropic', url = String(b.url || '').trim().replace(/\/+$/, '');
+            if (model && !/^[A-Za-z0-9._:\/-]{1,80}$/.test(model)) return send(res, 400, { error: 'Nom de modèle invalide.' });
+            if (key && !/^[\x21-\x7e]{8,300}$/.test(key)) return send(res, 400, { error: 'Clé API invalide.' });
+            if (provider === 'openai') {
+              if (!/^https?:\/\/[^\s]+$/i.test(url)) return send(res, 400, { error: 'Adresse de l’API invalide (ex. http://192.168.1.20:11434/v1).' });
+              if (!model) return send(res, 400, { error: 'Indique le nom du modèle.' });
+            }
             if (b.clear) delete S.ai;
-            else { const n = { model }; if (key) n.key = encPw(key); else if (a.key) n.key = a.key; S.ai = n; }
+            else { const n = { provider, model }; if (provider === 'openai') n.url = url; // L'ancienne clé n'est gardée que si le fournisseur (et l'adresse) n'ont pas changé : sinon elle partirait vers un autre service.
+              const same = (a.provider === 'openai' ? 'openai' : 'anthropic') === provider && (provider !== 'openai' || String(a.url || '').replace(/\/+$/, '') === url);
+              if (key) n.key = encPw(key); else if (a.key && same) n.key = a.key; S.ai = n; }
             writeJSON(F.settings, S); return send(res, 200, { ok: true });
           }
           if (p === '/api/admin/smtp') {
@@ -426,7 +456,7 @@ function main() {
         if (req.method === 'GET') {
           const pe = db.personal[me.id], sh = db.shared;
           return send(res, 200, {
-            rev: db.rev, me: Object.assign(pub(me.id, users().users[me.id]), { owner }), shared: sh, scan: !!aiConf().key,
+            rev: db.rev, me: Object.assign(pub(me.id, users().users[me.id]), { owner }), shared: sh, scan: aiConf().ready,
             state: pe ? Object.assign({}, pe, { ca: sh ? sh.ca : [], cd: sh ? sh.cd : [] }) : null
           });
         }
