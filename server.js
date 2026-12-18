@@ -137,7 +137,7 @@ async function readReceipt(img, names) {
     msg = String(typeof msg === 'string' ? msg : JSON.stringify(msg)).replace(/\s+/g, ' ').slice(0, 200);
     console.error('API tickets : HTTP ' + r.status + ' ' + raw.slice(0, 300));
     if (r.status === 401 || r.status === 403) return { error: 'key', detail: msg };
-    if (r.status === 404) return { error: 'notfound', detail: msg };
+    if (r.status === 404 || r.status === 405) return { error: 'notfound', detail: msg || ('HTTP ' + r.status) };
     if (r.status === 402 || /credit balance|billing|quota|insufficient|exceeded your current/i.test(msg)) return { error: 'credit', detail: msg };
     if (r.status === 429) return { error: 'busy', detail: msg };
     return { error: 'api', detail: msg };
