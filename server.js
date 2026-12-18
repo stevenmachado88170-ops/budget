@@ -131,10 +131,17 @@ async function readReceipt(img, names) {
       });
     }
   } catch (e) { return { error: 'network' }; }
-  if (r.status === 401 || r.status === 403) return { error: 'key' };
-  if (r.status === 404) return { error: 'notfound' };
-  if (r.status === 429) return { error: 'busy' };
-  if (!r.ok) { console.error('API tickets : HTTP ' + r.status + ' ' + (await r.text().catch(() => '')).slice(0, 300)); return { error: 'api' }; }
+  if (!r.ok) {
+    const raw = await r.text().catch(() => '');
+    let msg = ''; try { const e = JSON.parse(raw); msg = (e.error && (e.error.message || e.error)) || e.message || ''; } catch (e) { /* corps non JSON */ }
+    msg = String(typeof msg === 'string' ? msg : JSON.stringify(msg)).replace(/\s+/g, ' ').slice(0, 200);
+    console.error('API tickets : HTTP ' + r.status + ' ' + raw.slice(0, 300));
+    if (r.status === 401 || r.status === 403) return { error: 'key', detail: msg };
+    if (r.status === 404) return { error: 'notfound', detail: msg };
+    if (r.status === 402 || /credit balance|billing|quota|insufficient|exceeded your current/i.test(msg)) return { error: 'credit', detail: msg };
+    if (r.status === 429) return { error: 'busy', detail: msg };
+    return { error: 'api', detail: msg };
+  }
   const j = await r.json().catch(() => null);
   let txt = '';
   if (C.provider === 'openai') { const c = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content; txt = Array.isArray(c) ? c.map(b => b && b.text || '').join('') : String(c || ''); }
@@ -367,8 +374,10 @@ function main() {
             network: [502, 'Le serveur n’arrive pas à joindre le service de lecture.'],
             parse: [502, 'Réponse illisible, réessaie avec une photo plus nette.'],
             unreadable: [422, 'Ticket illisible' + (r.detail ? ' : ' + r.detail : '') + '. Essaie une photo plus nette, bien à plat.'],
+            credit: [502, 'Le compte du service de lecture n’a plus de crédit ou son quota gratuit est épuisé : l’administrateur doit le recharger ou changer de fournisseur (Paramètres → Lecture des tickets).'],
             api: [502, 'Le service de lecture a renvoyé une erreur (détails dans le journal du serveur).']
           }[r.error] || [502, 'Lecture impossible.'];
+          if (r.detail && r.error !== 'unreadable') M[1] += ' Message du service : ' + r.detail;
           send(res, M[0], { error: M[1] });
         } catch (e) { console.error('Ticket :', e.message); send(res, 500, { error: 'Lecture impossible.' }); }
       }, 6e6);
