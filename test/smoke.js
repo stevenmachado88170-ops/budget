@@ -24,7 +24,7 @@ function run(src) {
   global.window = {}; global.document = { querySelector: q, getElementById: q, addEventListener: (t, f) => { (L[t] = L[t] || []).push(f); }, querySelectorAll: () => [], activeElement: null, createElement: mk, documentElement: mk() };
   const store = {}; global.localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
   global.fetch = () => Promise.reject(1); global.setTimeout = () => 0; global.setInterval = () => 0; global.alert = () => {}; global.confirm = () => true; global.prompt = () => null;
-  const api = new Function(src + `;return{S:()=>S,setS:v=>{S=v},mig,go:t=>{ready=true;tab=t;render()},setMe:v=>{me=v},hdr,setCfg:v=>{cfg=v},setHTML,crd,gl:typeof gl==='function'?gl:null,ymKey,addM,ymd,shopPoste,scanBox,shopsHTML,tkApply,tkUndo,setTK:v=>{TK=v},setScan:v=>{scanOK=v}}`)();
+  const api = new Function(src + `;return{S:()=>S,setS:v=>{S=v},mig,go:t=>{ready=true;tab=t;render()},setMe:v=>{me=v},hdr,setCfg:v=>{cfg=v},setHTML,crd,gl:typeof gl==='function'?gl:null,ymKey,addM,ymd,setST:v=>{setTab=v},viewHTML:()=>$('#view').innerHTML,shopPoste,scanBox,shopsHTML,tkApply,tkUndo,setTK:v=>{TK=v},setScan:v=>{scanOK=v}}`)();
   const key = api.ymKey(new Date()), pk = api.addM(key, -1), today = api.ymd(new Date());
   const snap = label => snaps.push({ label, sum: els['#sum'] && els['#sum'].last, view: els['#view'] && els['#view'].last, nav: els['#nav'] && els['#nav'].last, navb: els['#navb'] && els['#navb'].last, tabs: els['#tabs'] && els['#tabs'].last, title: els['#ptitle'] && els['#ptitle'].textContent, state: JSON.stringify(api.S()) });
   const click = (ds, id) => L.click.forEach(f => f({ target: { id: id || '', dataset: ds || {}, closest: sel => (ds && ((sel.includes('data-tab') && (ds.tab || ds.nav)) || (sel === '[data-a]' && ds.a) || (sel === '[data-tip]' && ds.tip) || (sel === '[data-eye]' && ds.eye))) ? { dataset: ds, parentNode: { querySelector: () => els.__pw || (els.__pw = Object.assign(mk(), { type: 'password' })) }, setAttribute() {} } : null } }));
@@ -79,8 +79,9 @@ function run(src) {
   // menu, profil, paramètres
   click({ nav: 'set' }); click({ tab: 'cmp' }); api.go('set');
   api.setCfg({ me: { id: 's', name: 'Steven', email: 's@x.fr', avatar: '', theme: 'dark', accent: '#2547d0', season: 'noel', admin: true }, users: [{ id: 's', name: 'Steven', email: 's@x.fr', avatar: '', admin: true }, { id: 'm', name: 'Marie', email: '', avatar: '', admin: false }], smtp: { host: 'smtp.x', port: 587, secure: false, user: 'u', from: 'B <b@x>', hasPass: true, base: 'https://b.x', fromEnv: false } });
-  snaps.push({ label: 'paramètres admin', html: api.setHTML() });
-  api.setCfg({ me: { id: 'm', name: 'Marie', email: '', avatar: '', theme: 'auto', accent: '', season: 'auto', admin: false }, users: [], smtp: null }); snaps.push({ label: 'paramètres membre', html: api.setHTML() });
+  ['profil', 'look', 'budget', 'users', 'server'].forEach(t => { api.setST(t); snaps.push({ label: 'paramètres admin ' + t, html: api.setHTML() }); });
+  api.setCfg({ me: { id: 's', name: 'Steven', email: '', avatar: '', theme: 'auto', accent: '', season: 'auto', admin: true }, users: [], smtp: { host: '', port: 587, secure: false, user: '', from: '', hasPass: false, base: '', fromEnv: false }, ai: { provider: 'anthropic' } }); api.setST('profil'); click({ a: 'stab', v: 'server' }); snaps.push({ label: 'clic onglet serveur', html: api.viewHTML() });
+  api.setCfg({ me: { id: 'm', name: 'Marie', email: '', avatar: '', theme: 'auto', accent: '', season: 'auto', admin: false }, users: [], smtp: null }); ['profil', 'look', 'budget', 'users', 'server'].forEach(t => { api.setST(t); snaps.push({ label: 'paramètres membre ' + t, html: api.setHTML() }); });
   snaps.push({ label: 'crédit seul', html: api.crd() });
   return snaps;
 }
@@ -118,5 +119,10 @@ check(st('ticket ajouté').shops[0][0] === 'Carrefour City', 'l’enseigne est r
 check(/Carrefour City/.test(by('scan historique').html), 'le ticket apparaît dans l’historique du mois');
 check(st('ticket annulé').vars[0][2] === by('enseignes').v0 && st('ticket annulé').divers.length === by('enseignes').nDiv, 'annuler un ticket retire ses montants');
 check(by('enseignes').kp === 0 && by('enseignes').kr === 1 && by('enseignes').km === -1, 'les enseignes sont reconnues par mots entiers (Carrefour, McDonald’s, pas « Transaction »)');
-check(/Enseignes connues/.test(by('paramètres admin').html) && /Lecture des tickets/.test(by('paramètres admin').html) && !/Lecture des tickets/.test(by('paramètres membre').html) && /Compatible OpenAI/.test(by('paramètres admin').html), 'les paramètres montrent les enseignes à tous et la clé API à l’admin seulement');
+const adm = t => by('paramètres admin ' + t).html, mem = t => by('paramètres membre ' + t).html;
+check(/Lecture des tickets/.test(by('clic onglet serveur').html), 'cliquer sur l’onglet Serveur affiche ses rubriques');
+check(/Profil/.test(adm('profil')) && /Sécurité/.test(adm('profil')) && /Thème/.test(adm('look')) && /Enseignes connues/.test(adm('budget')) && /Données/.test(adm('budget')), 'les onglets Profil, Apparence et Budget montrent leurs rubriques');
+check(/Utilisateurs/.test(adm('users')) && /id="ac"/.test(adm('users')) && /Lecture des tickets/.test(adm('server')) && /Compatible OpenAI/.test(adm('server')) && /id="ac"/.test(adm('server')) && /E-mail/.test(adm('server')), 'les onglets admin (Utilisateurs, Serveur) ont leurs rubriques et le mot de passe admin');
+check(/>Serveur</.test(adm('profil')) && !/>Serveur</.test(mem('profil')) && !/>Utilisateurs</.test(mem('profil')), 'seul l’admin voit les onglets Utilisateurs et Serveur');
+check(['profil', 'look', 'budget'].every(t => !/Lecture des tickets/.test(mem(t))) && /Enseignes connues/.test(mem('budget')) && !/Lecture des tickets/.test(mem('server')), 'un membre voit les enseignes mais jamais la clé API');
 process.exit(failed ? 1 : 0);

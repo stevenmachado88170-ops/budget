@@ -79,7 +79,10 @@ async function profile(b) {
   return true;
 }
 
-/* HTML de la page Paramètres (une boîte par rubrique). */
+/* Onglet affiché dans les Paramètres. */
+let setTab = 'profil';
+
+/* HTML de la page Paramètres : onglets Profil, Apparence, Budget (+ Utilisateurs et Serveur pour l'admin). */
 const setHTML = () => {
   const u = cfg.me,
     adm = u.admin,
@@ -90,14 +93,15 @@ const setHTML = () => {
     return `<label>${l}${t === 'password' ? `<span class="pw">${i}<button type="button" class="eye" data-eye aria-label="Afficher le mot de passe" title="Afficher le mot de passe">${EYE_ON}</button></span>` : i}</label>`;
   };
   const mini = 'style="padding:6px 10px;font-size:13px"';
-  let h = box(
+  const P = { profil: '', look: '', budget: '', users: '', server: '' };
+  P.profil = box(
     'Profil',
     `<div class="u" style="margin-bottom:10px">${av(u, 56)}<button class="btn g" data-a="photo">Choisir une photo</button>${u.avatar ? '<button class="btn g" data-a="nophoto">Retirer</button>' : ''}<input type="file" id="pf" accept="image/*" hidden></div>
     <div class="fg">${inp('pn', 'Nom affiché', u.name)}${inp('pe', 'E-mail (récupération du mot de passe)', u.email, 'email', 'autocomplete="email"')}</div>
     <div class="fg">${inp('ppw', 'Mot de passe actuel (seulement pour changer l’e-mail)', '', 'password', 'autocomplete="current-password"')}</div>
     <button class="btn" data-a="saveprof">Enregistrer le profil</button>`
   );
-  h += box(
+  P.look = box(
     'Apparence',
     `<p class="note">Thème</p><div class="tabs" style="margin-bottom:12px">${[
       ['auto', 'Auto'],
@@ -122,21 +126,21 @@ const setHTML = () => {
         ''
       )}</div><p class="note" style="margin:0">« Auto » applique le thème de la fête en cours. Un thème événementiel remplace la couleur choisie ci-dessus.</p><label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px"><input type="checkbox" id="animchk" ${animOn ? 'checked' : ''} style="width:18px;height:18px;margin:0"> Animations (effets de fête et transitions)</label>`
   );
-  h += box(
+  P.profil += box(
     'Sécurité',
     `<div class="fg">${inp('cp', 'Mot de passe actuel', '', 'password', 'autocomplete="current-password"')}${inp('np', 'Nouveau mot de passe (8 min.)', '', 'password', 'autocomplete="new-password"')}</div><button class="btn" data-a="savepw">Changer le mot de passe</button>`
   );
-  h += box(
+  P.budget = box(
     'Données',
     `<p class="note">Sauvegarde ou restaure tes données personnelles. Le compte commun n’est pas touché par l’import.</p><div class="u"><button class="btn g" data-a="export">Exporter</button><button class="btn g" data-a="import">Importer un fichier…</button><input type="file" id="imp" accept="application/json,.json" hidden></div>`
   );
-  h += box('Enseignes connues (tickets)', shopsHTML());
+  P.budget = box('Enseignes connues (tickets)', shopsHTML()) + P.budget;
   if (adm) {
-    h += box(
+    const admBox = box(
       'Administration',
       `<p class="note">Ton mot de passe est demandé pour ajouter ou supprimer un profil, envoyer un lien ou modifier l’e-mail du serveur.</p><div class="fg">${inp('ac', 'Ton mot de passe', '', 'password', 'autocomplete="current-password"')}</div>`
     );
-    h += box(
+    P.users = admBox + box(
       'Utilisateurs',
       cfg.users
         .map(
@@ -146,7 +150,7 @@ const setHTML = () => {
         .join('') +
         `<p class="note" style="margin-top:14px">Ajouter un utilisateur</p><div class="fg">${inp('ni', 'Identifiant (minuscules)', '', 'text', 'autocapitalize="none" autocomplete="off"')}${inp('nn', 'Nom affiché', '')}${inp('ne', 'E-mail (facultatif)', '', 'email', 'autocomplete="off"')}${inp('nw', 'Mot de passe (8 min.)', '', 'password', 'autocomplete="new-password"')}</div><button class="btn" data-a="adduser">Ajouter</button>`
     );
-    h += box(
+    P.server = admBox + box(
       'E-mail (mot de passe oublié)',
       `<p class="note">Sert à envoyer les liens de réinitialisation.${m.fromEnv ? ' Les valeurs affichées viennent pour l’instant du fichier de configuration du serveur.' : ''}</p>
       <div class="fg">${inp('sh', 'Serveur SMTP', m.host)}${inp('sp', 'Port', m.port, 'number', 'inputmode="numeric"')}${inp('su', 'Identifiant SMTP', m.user, 'text', 'autocomplete="off"')}${inp('sw', 'Mot de passe SMTP', '', 'password', 'autocomplete="new-password" placeholder="' + (m.hasPass ? 'enregistré (vide = inchangé)' : '') + '"')}${inp('sf', 'Expéditeur', m.from, 'text', 'placeholder="Budget &lt;budget@exemple.fr&gt;"')}${inp('sb', 'Adresse publique de l’appli', m.base, 'url', 'placeholder="https://budget.exemple.fr"')}</div>
@@ -155,7 +159,7 @@ const setHTML = () => {
     );
     const ai = cfg.ai || {},
       oa = ai.provider === 'openai';
-    h += box(
+    P.server += box(
       'Lecture des tickets',
       `<p class="note">Sert au scan de tickets de caisse. L’image n’est envoyée au service choisi qu’au moment où quelqu’un scanne un ticket ; elle n’est pas conservée sur ce serveur.${ai.fromEnv ? ' La clé actuelle vient du fichier de configuration du serveur.' : ''}</p>
       <div class="fg"><label>Fournisseur<select id="ap"><option value="anthropic"${oa ? '' : ' selected'}>Anthropic (Claude)</option><option value="openai"${oa ? ' selected' : ''}>Compatible OpenAI (Gemini, OpenAI, OpenRouter, Ollama…)</option></select></label>
@@ -166,7 +170,12 @@ const setHTML = () => {
       <div class="u"><button class="btn" data-a="saveai">Enregistrer</button>${ai.hasKey && !ai.fromEnv ? '<button class="btn g" data-a="clearai">Retirer la clé</button>' : ''}</div>`
     );
   }
-  return h;
+  const ST = [['profil', 'Profil'], ['look', 'Apparence'], ['budget', 'Budget']].concat(adm ? [['users', 'Utilisateurs'], ['server', 'Serveur']] : []);
+  if (!ST.some(t => t[0] === setTab)) setTab = 'profil';
+  return (
+    `<div class="tabs">${ST.map(t => `<button data-a="stab" data-v="${t[0]}" class="${t[0] === setTab ? 'on' : ''}">${t[1]}</button>`).join('')}</div>` +
+    P[setTab]
+  );
 };
 
 /* Ouvre la page Paramètres et charge les réglages depuis le serveur. */
@@ -189,6 +198,12 @@ async function openSettings() {
 
 /* Actions des boutons marqués data-a (paramètres, ajout rapide, administration…). */
 async function act(a, v) {
+  if (a === 'stab') {
+    setTab = v;
+    $('#view').innerHTML = setHTML();
+    window.scrollTo(0, 0);
+    return;
+  }
   if (a === 'photo') return $('#pf').click();
   if (a === 'nophoto') return profile({ avatar: '' });
   if (a === 'saveprof') return profile({ name: val('pn'), email: val('pe'), password: val('ppw') });

@@ -135,7 +135,7 @@ async function readReceipt(img, names) {
     const raw = await r.text().catch(() => '');
     let msg = ''; try { const e = JSON.parse(raw); msg = (e.error && (e.error.message || e.error)) || e.message || ''; } catch (e) { /* corps non JSON */ }
     msg = String(typeof msg === 'string' ? msg : JSON.stringify(msg)).replace(/\s+/g, ' ').slice(0, 200);
-    console.error('API tickets : HTTP ' + r.status + ' ' + raw.slice(0, 300));
+    console.error('API tickets : HTTP ' + r.status + ' sur ' + (C.provider === 'openai' ? C.url + '/chat/completions' : AI_URL) + ' ' + raw.slice(0, 300));
     if (r.status === 401 || r.status === 403) return { error: 'key', detail: msg };
     if (r.status === 404 || r.status === 405) return { error: 'notfound', detail: msg || ('HTTP ' + r.status) };
     if (r.status === 402 || /credit balance|billing|quota|insufficient|exceeded your current/i.test(msg)) return { error: 'credit', detail: msg };
