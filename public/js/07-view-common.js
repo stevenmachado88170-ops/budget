@@ -102,6 +102,7 @@ function tabCommun() {
     ) +
     cdBox('fix') +
     cdBox('v') +
+    scanBox('c') +
     comBilan()
   );
 }

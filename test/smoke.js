@@ -24,7 +24,7 @@ function run(src) {
   global.window = {}; global.document = { querySelector: q, getElementById: q, addEventListener: (t, f) => { (L[t] = L[t] || []).push(f); }, querySelectorAll: () => [], activeElement: null, createElement: mk, documentElement: mk() };
   const store = {}; global.localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
   global.fetch = () => Promise.reject(1); global.setTimeout = () => 0; global.setInterval = () => 0; global.alert = () => {}; global.confirm = () => true; global.prompt = () => null;
-  const api = new Function(src + `;return{S:()=>S,setS:v=>{S=v},mig,go:t=>{ready=true;tab=t;render()},setMe:v=>{me=v},hdr,setCfg:v=>{cfg=v},setHTML,crd,gl:typeof gl==='function'?gl:null,ymKey,addM,ymd,setST:v=>{setTab=v},viewHTML:()=>$('#view').innerHTML,shopPoste,scanBox,shopsHTML,tkApply,tkUndo,setTK:v=>{TK=v},setScan:v=>{scanOK=v}}`)();
+  const api = new Function(src + `;return{S:()=>S,setS:v=>{S=v},mig,go:t=>{ready=true;tab=t;render()},setMe:v=>{me=v},hdr,setCfg:v=>{cfg=v},setHTML,crd,gl:typeof gl==='function'?gl:null,ymKey,addM,ymd,setST:v=>{setTab=v},tkTargets:tkT,viewHTML:()=>$('#view').innerHTML,shopPoste,scanBox,shopsHTML,tkApply,tkUndo,setTK:v=>{TK=v},setScan:v=>{scanOK=v}}`)();
   const key = api.ymKey(new Date()), pk = api.addM(key, -1), today = api.ymd(new Date());
   const snap = label => snaps.push({ label, sum: els['#sum'] && els['#sum'].last, view: els['#view'] && els['#view'].last, nav: els['#nav'] && els['#nav'].last, navb: els['#navb'] && els['#navb'].last, tabs: els['#tabs'] && els['#tabs'].last, title: els['#ptitle'] && els['#ptitle'].textContent, state: JSON.stringify(api.S()) });
   const click = (ds, id) => L.click.forEach(f => f({ target: { id: id || '', dataset: ds || {}, closest: sel => (ds && ((sel.includes('data-tab') && (ds.tab || ds.nav)) || (sel === '[data-a]' && ds.a) || (sel === '[data-tip]' && ds.tip) || (sel === '[data-eye]' && ds.eye))) ? { dataset: ds, parentNode: { querySelector: () => els.__pw || (els.__pw = Object.assign(mk(), { type: 'password' })) }, setAttribute() {} } : null } }));
@@ -76,6 +76,13 @@ function run(src) {
   api.tkApply(); snap('ticket ajouté'); snaps.push({ label: 'scan historique', html: api.scanBox() });
   api.tkUndo(0); snap('ticket annulé');
   snaps.push({ label: 'enseignes', html: api.shopsHTML(), v0, nDiv, kp: api.shopPoste('CARREFOUR City'), km: api.shopPoste('Transaction Bar'), kr: api.shopPoste("McDonald's France") });
+  // scan de tickets sur le compte commun
+  const cdv = ['Courses communes (scan)', 300, 0, '', null, key, null, 'v']; api.S().cd.push(cdv);
+  api.go('cmp'); api.setScan(true); snaps.push({ label: 'scan commun', html: api.scanBox('c') });
+  api.setTK({ scope: 'c', store: 'Lidl', kind: '', date: today, total: 20, lines: [{ l: 'Courses', a: 20, p: api.tkTargets('c').indexOf(cdv) }] });
+  snaps.push({ label: 'scan commun relecture', html: api.scanBox('c'), perso: api.scanBox('p') });
+  api.tkApply(); const cdAfter = cdv[2], cdHist = api.scanBox('c'); api.tkUndo(api.S().tickets.length - 1);
+  snaps.push({ label: 'scan commun fait', cdAfter, cdHist, cdUndo: cdv[2], cdKey: cdv[5] });
   // menu, profil, paramètres
   click({ nav: 'set' }); click({ tab: 'cmp' }); api.go('set');
   api.setCfg({ me: { id: 's', name: 'Steven', email: 's@x.fr', avatar: '', theme: 'dark', accent: '#2547d0', season: 'noel', admin: true }, users: [{ id: 's', name: 'Steven', email: 's@x.fr', avatar: '', admin: true }, { id: 'm', name: 'Marie', email: '', avatar: '', admin: false }], smtp: { host: 'smtp.x', port: 587, secure: false, user: 'u', from: 'B <b@x>', hasPass: true, base: 'https://b.x', fromEnv: false } });
@@ -125,4 +132,7 @@ check(/Profil/.test(adm('profil')) && /Sécurité/.test(adm('profil')) && /Thèm
 check(/Utilisateurs/.test(adm('users')) && /id="ac"/.test(adm('users')) && /Lecture des tickets/.test(adm('server')) && /Compatible OpenAI/.test(adm('server')) && /id="ac"/.test(adm('server')) && /E-mail/.test(adm('server')), 'les onglets admin (Utilisateurs, Serveur) ont leurs rubriques et le mot de passe admin');
 check(/>Serveur</.test(adm('profil')) && !/>Serveur</.test(mem('profil')) && !/>Utilisateurs</.test(mem('profil')), 'seul l’admin voit les onglets Utilisateurs et Serveur');
 check(['profil', 'look', 'budget'].every(t => !/Lecture des tickets/.test(mem(t))) && /Enseignes connues/.test(mem('budget')) && !/Lecture des tickets/.test(mem('server')), 'un membre voit les enseignes mais jamais la clé API');
+check(/Scanner un ticket · compte commun/.test(by('scan commun').html) && /Prendre une photo/.test(by('scan commun').html) && /data-sc="c"/.test(by('scan commun').html), 'l’onglet Commun a sa boîte de scan');
+check(/Ajouter aux dépenses/.test(by('scan commun relecture').html) && !/Ajouter aux dépenses/.test(by('scan commun relecture').perso), 'la relecture d’un ticket commun n’apparaît que dans l’onglet Commun');
+check(by('scan commun fait').cdAfter === 20 && /Lidl/.test(by('scan commun fait').cdHist) && by('scan commun fait').cdUndo === 0, 'un ticket commun s’ajoute au réel du budget commun, puis s’annule');
 process.exit(failed ? 1 : 0);

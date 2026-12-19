@@ -141,6 +141,8 @@ corriges si besoin (libellé, montant, poste, ligne à retirer), puis « Ajouter
     modèle local est très lent : un service en ligne est plus pratique.
   La clé est chiffrée dans `settings.json` et n'est conservée que tant que le fournisseur et l'adresse ne changent pas.
   Sans réglage, la boîte du scan explique comment l'activer.
+- **Compte commun** : l'onglet **Commun** a la même boîte de scan ; les articles sont classés dans les budgets variables communs
+  du mois et ajoutés à leur Réel. L'historique « Tickets ajoutés ce mois-ci » est propre à chaque profil (chacun annule ses tickets).
 - **Classement par enseigne** : tout le ticket va dans le poste de l'enseigne (Carrefour → Courses, McDonald's → Restos,
   Action → Shopping / loisirs). La liste est dans **Paramètres → Enseignes connues** (par profil, modifiable). Elle passe avant
   le jugement de Claude ; une enseigne inconnue peut y être ajoutée en un clic au moment du scan.
